@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>新生紙パルプ商事バスケットボール部｜選手成績</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --court:#090B0F;
+    --panel:#12151B;
+    --panel2:#171B23;
+    --line:rgba(255,255,255,0.07);
+    --line-strong:rgba(255,255,255,0.14);
+    --gold:#C9A24A;
+    --gold-dim:#5E4B22;
+    --gold-soft:rgba(201,162,74,0.14);
+    --ink:#F3F1EB;
+    --mute:#7C8391;
+    --danger:#E0685F;
+    --good:#4FAE7D;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--court);
+    color:var(--ink);
+    font-family:"Inter",-apple-system,"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+    min-height:100vh;
+    background-image:radial-gradient(circle at 50% 0%, rgba(201,162,74,0.05), transparent 55%);
+  }
+  .display{font-family:"Bebas Neue","Hiragino Sans",sans-serif; font-weight:400;}
+
+  /* ---------- Top bar ---------- */
+  header.topbar{
+    position:sticky; top:0; z-index:20;
+    background:linear-gradient(180deg, var(--court) 75%, rgba(9,11,15,0.88));
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+    padding:16px 18px 0 18px;
+  }
+  .topbar-inner{display:flex; align-items:center; gap:11px; margin-bottom:16px;}
+  .team-mark{
+    width:34px; height:34px; border-radius:8px;
+    background:var(--panel2); border:1px solid var(--line-strong);
+    display:flex; align-items:center; justify-content:center; flex:0 0 auto;
+    position:relative;
+  }
+  .team-mark::after{
+    content:""; position:absolute; inset:0; border-radius:8px;
+    background:linear-gradient(135deg, var(--gold-soft), transparent 70%);
+  }
+  .team-mark span{position:relative; font-family:"Bebas Neue"; font-size:15px; color:var(--gold); letter-spacing:0.5px;}
+  .team-name{font-size:13px; font-weight:700; line-height:1.3; letter-spacing:0.2px;}
+  .team-name em{display:block; font-style:normal; font-size:10.5px; font-weight:600; color:var(--mute); letter-spacing:1px; text-transform:uppercase; margin-top:1px;}
+  nav.tabs{display:flex; gap:22px; overflow-x:auto; padding-bottom:0; scrollbar-width:none;}
+  nav.tabs::-webkit-scrollbar{display:none;}
+  .tab{
+    flex:0 0 auto; background:transparent; border:none; color:var(--mute);
+    font-family:inherit; font-weight:700; font-size:12.5px; letter-spacing:0.6px;
+    padding:0 0 12px; cursor:pointer; transition:color .15s ease; white-space:nowrap;
+    border-bottom:2px solid transparent; text-transform:uppercase;
+  }
+  .tab.active{color:var(--gold); border-bottom-color:var(--gold);}
+
+  main{max-width:640px; margin:0 auto; padding:22px 16px 60px; min-height:70vh;}
+  .hidden{display:none !important;}
+
+  /* ---------- Section headers ---------- */
+  .section-label{
+    display:flex; align-items:baseline; gap:9px; margin:30px 0 13px;
+    font-size:11px; font-weight:700; letter-spacing:2px; color:var(--mute); text-transform:uppercase;
+  }
+  .section-label::after{content:""; flex:1; height:1px; background:var(--line);}
+  .section-label:first-child{margin-top:4px;}
+
+  /* ---------- Scoreboard hero ---------- */
+  .scoreboard{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:26px 20px;
+    text-align:center; position:relative; overflow:hidden;
+  }
+  .scoreboard::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(180deg, var(--gold-soft), transparent 45%);
+  }
+  .scoreboard .label{font-size:10.5px; letter-spacing:3px; color:var(--mute); font-weight:700; position:relative;}
+  .scoreboard .digits{
+    font-family:"Bebas Neue",sans-serif; font-size:76px; line-height:1;
+    color:var(--ink); margin:8px 0 4px; position:relative; font-variant-numeric:tabular-nums;
+    letter-spacing:1px;
+  }
+  .scoreboard .digits em{font-style:normal; color:var(--gold);}
+  .scoreboard .sub{font-size:12px; color:var(--mute); position:relative;}
+
+  .team-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:1px; margin-top:18px; background:var(--line); border-radius:10px; overflow:hidden; position:relative;}
+  .stat-tile{
+    background:var(--panel); padding:13px 6px; text-align:center;
+  }
+  .stat-tile .n{font-family:"Bebas Neue"; font-size:24px; color:var(--ink); letter-spacing:0.5px;}
+  .stat-tile .l{font-size:9.5px; color:var(--mute); font-weight:700; letter-spacing:1px; margin-top:2px;}
+
+  /* ---------- Leaderboard mini ---------- */
+  .lead-row{
+    display:flex; align-items:center; gap:12px; padding:13px 6px;
+    border-bottom:1px solid var(--line);
+  }
+  .lead-row:last-child{border-bottom:none;}
+  .rank-badge{
+    width:22px; height:22px; border-radius:50%; background:transparent; border:1px solid var(--line-strong);
+    display:flex; align-items:center; justify-content:center; font-size:10.5px; font-weight:700; color:var(--mute); flex:0 0 auto;
+  }
+  .rank-badge.r1{background:var(--gold); color:#1a1407; border-color:var(--gold);}
+  .lead-name{flex:1; font-weight:700; font-size:14px;}
+  .lead-sub{font-size:11px; color:var(--mute);}
+  .lead-val{font-family:"Bebas Neue"; font-size:20px; color:var(--gold); flex:0 0 auto; letter-spacing:0.5px;}
+
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:4px 6px; margin-bottom:4px;}
+
+  /* ---------- Player chips ---------- */
+  .chip-row{display:flex; gap:8px; overflow-x:auto; padding:2px 2px 12px; scrollbar-width:none;}
+  .chip-row::-webkit-scrollbar{display:none;}
+  .chip{
+    flex:0 0 auto; display:flex; align-items:center; gap:8px;
+    background:transparent; border:1px solid var(--line); border-radius:999px;
+    padding:5px 13px 5px 5px; cursor:pointer; transition:all .15s ease;
+  }
+  .chip.active{border-color:var(--gold); background:var(--gold-soft);}
+  .chip .num{
+    width:24px; height:24px; border-radius:50%; background:var(--panel2); color:var(--mute);
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:11px; flex:0 0 auto;
+    border:1px solid var(--line);
+  }
+  .chip.active .num{background:var(--gold); color:#1a1407; border-color:var(--gold);}
+  .chip .nm{font-size:12.5px; font-weight:700; white-space:nowrap;}
+
+  /* ---------- Player card ---------- */
+  .p-header{
+    display:flex; align-items:center; gap:16px; padding:20px;
+    background:var(--panel);
+    border:1px solid var(--line); border-radius:14px;
+    position:relative; overflow:hidden;
+  }
+  .p-header .p-ghost{
+    position:absolute; right:-8px; top:50%; transform:translateY(-50%);
+    font-family:"Bebas Neue"; font-size:118px; line-height:1; color:var(--ink);
+    opacity:0.05; pointer-events:none; letter-spacing:-2px;
+  }
+  .p-num{
+    font-family:"Bebas Neue"; font-size:28px; color:var(--gold);
+    width:56px; height:56px; border-radius:10px; flex:0 0 auto;
+    background:var(--panel2); border:1px solid var(--line-strong);
+    display:flex; align-items:center; justify-content:center; position:relative;
+  }
+  .p-name{font-size:19px; font-weight:800; position:relative;}
+  .p-team{font-size:11px; color:var(--mute); margin-top:3px; position:relative;}
+
+  .kpi-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; margin-top:14px; background:var(--line); border-radius:10px; overflow:hidden;}
+  .kpi{background:var(--panel); padding:13px 3px; text-align:center;}
+  .kpi .v{font-family:"Bebas Neue"; font-size:22px; letter-spacing:0.3px;}
+  .kpi .k{font-size:8.5px; color:var(--mute); font-weight:700; margin-bottom:4px; letter-spacing:0.3px;}
+  .kpi .kpi-sub{font-size:8px; color:var(--mute); margin-top:2px; letter-spacing:0.2px;}
+  .kpi.warn .v{color:var(--danger);}
+
+  .avg-strip{
+    display:flex; justify-content:space-between; font-size:11.5px; color:var(--mute);
+    margin-top:12px; padding:0 4px;
+  }
+
+  .shoot-row{display:flex; align-items:center; gap:11px; padding:11px 4px;}
+  .shoot-tag{
+    width:30px; text-align:center; font-weight:700; font-size:11px; color:var(--mute);
+    letter-spacing:0.5px; flex:0 0 auto;
+  }
+  .shoot-bar-wrap{flex:1; height:5px; background:var(--panel2); border-radius:3px; overflow:hidden;}
+  .shoot-bar{height:100%; background:var(--gold); border-radius:3px; width:0%; transition:width .8s ease;}
+  .shoot-ma{font-size:10.5px; color:var(--mute); width:52px; text-align:right; flex:0 0 auto;}
+  .shoot-pct{font-family:"Bebas Neue"; font-size:16px; color:var(--ink); width:46px; text-align:right; flex:0 0 auto; letter-spacing:0.3px;}
+
+  table.gamelog{width:100%; border-collapse:collapse; margin-top:8px; font-size:11.5px;}
+  table.gamelog th{
+    background:transparent; color:var(--mute); font-weight:700; font-size:9.5px;
+    padding:9px 4px; text-align:center; letter-spacing:0.5px; text-transform:uppercase;
+    border-bottom:1px solid var(--line-strong);
+  }
+  table.gamelog td{padding:9px 4px; text-align:center; border-bottom:1px solid var(--line);}
+  table.gamelog tr.top td{background:var(--gold-soft); font-weight:700; color:var(--gold);}
+  table.gamelog td:first-child, table.gamelog th:first-child{text-align:left; padding-left:10px;}
+
+  table.standings{width:100%; border-collapse:collapse; margin-top:8px; font-size:11px; white-space:nowrap;}
+  table.standings th{
+    background:transparent; color:var(--mute); font-weight:700; font-size:9px;
+    padding:9px 6px; text-align:center; letter-spacing:0.3px; text-transform:uppercase;
+    border-bottom:1px solid var(--line-strong);
+  }
+  table.standings td{padding:9px 6px; text-align:center; border-bottom:1px solid var(--line);}
+  table.standings td.tname{text-align:left; font-weight:700;}
+  table.standings th:nth-child(2){text-align:left; padding-left:6px;}
+  table.standings tr.our-team td{background:var(--gold-soft); color:var(--gold); font-weight:700;}
+  table.standings .mark{color:var(--gold); font-size:9px; margin-left:3px;}
+  .standings-note{margin:8px 4px 0; font-size:10px; line-height:1.7; color:var(--mute);}
+
+  table.matrix{border-collapse:collapse; font-size:10px; white-space:nowrap;}
+  table.matrix th, table.matrix td{padding:7px 8px; text-align:center; border-bottom:1px solid var(--line); border-right:1px solid var(--line);}
+  table.matrix th{color:var(--mute); font-weight:700; font-size:9px; letter-spacing:0.2px;}
+  table.matrix th.corner, table.matrix td.tname{
+    position:sticky; left:0; background:var(--panel); text-align:left; font-weight:700;
+    z-index:1; border-right:1px solid var(--line-strong);
+  }
+  table.matrix td.self{color:var(--mute); opacity:0.4;}
+  table.matrix td.win{color:var(--good);}
+  table.matrix td.loss{color:var(--danger);}
+  table.matrix tr.our-team td.tname{background:var(--gold-soft); color:var(--gold);}
+  table.matrix th.remain, table.matrix td.remain{
+    font-weight:700; color:var(--gold); background:var(--gold-soft); border-right:none;
+  }
+  table.matrix th.remain{color:var(--mute); background:transparent;}
+
+  /* ---------- Ranking ---------- */
+  .metric-row{display:flex; gap:6px; overflow-x:auto; padding-bottom:14px; scrollbar-width:none;}
+  .metric-row::-webkit-scrollbar{display:none;}
+  .metric-btn{
+    flex:0 0 auto; background:transparent; border:1px solid var(--line); color:var(--mute);
+    font-weight:700; font-size:11.5px; padding:7px 14px; border-radius:999px; cursor:pointer;
+    letter-spacing:0.2px;
+  }
+  .metric-btn.active{background:var(--gold-soft); color:var(--gold); border-color:var(--gold);}
+  .rank-list{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:6px 14px;}
+  .rank-item{display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--line);}
+  .rank-item:last-child{border-bottom:none;}
+  .rank-item .bar-wrap{flex:1;}
+  .rank-item .nm{font-size:13px; font-weight:700; margin-bottom:5px;}
+  .rank-item .bar-bg{height:4px; background:var(--panel2); border-radius:2px; overflow:hidden;}
+  .rank-item .bar-fg{height:100%; background:var(--gold); border-radius:2px;}
+  .rank-item .val{font-family:"Bebas Neue"; font-size:17px; color:var(--ink); width:52px; text-align:right; flex:0 0 auto; letter-spacing:0.3px;}
+
+  footer{text-align:center; font-size:10.5px; color:var(--mute); padding:24px 0 30px; letter-spacing:0.2px;}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="team-mark"><span>芝</span></div>
+    <div class="team-name">新生紙パルプ商事<em>バスケットボール部　選手成績</em></div>
+  </div>
+  <nav class="tabs">
+    <button class="tab active" data-view="second">後半戦結果</button>
+    <button class="tab" data-view="league">前半戦結果</button>
+    <button class="tab" data-view="team">チーム</button>
+    <button class="tab" data-view="players">個人成績</button>
+    <button class="tab" data-view="ranking">ランキング</button>
+    <button class="tab" data-view="lgpts">全体得点</button>
+    <button class="tab" data-view="lg3p">全体3P</button>
+  </nav>
+</header>
+
+<main id="app"></main>
+
+<footer>16試合合計スタッツ　・　このページはリンクを共有すればどなたでも閲覧できます</footer>
+
+<script>
+const DATA = [{"name": "後藤 晴", "number": 5, "games": [{"g": 1, "pts": 4, "p3m": 0, "p3a": 0, "p2m": 2, "p2a": 3, "ftm": 0, "fta": 0, "reb": 4, "ast": 4, "stl": 0, "blk": 0, "to": 1, "pf": 3, "tf": 0, "oreb": 2, "dreb": 2}, {"g": 2, "pts": 7, "p3m": 1, "p3a": 2, "p2m": 2, "p2a": 2, "ftm": 0, "fta": 0, "reb": 2, "ast": 0, "stl": 1, "blk": 0, "to": 1, "pf": 2, "tf": 0, "oreb": 1, "dreb": 1}, {"g": 3, "pts": 9, "p3m": 2, "p3a": 5, "p2m": 0, "p2a": 3, "ftm": 3, "fta": 4, "reb": 4, "ast": 1, "stl": 0, "blk": 0, "to": 1, "pf": 1, "tf": 0, "oreb": 1, "dreb": 3}, {"g": 4, "pts": 15, "p3m": 3, "p3a": 5, "p2m": 2, "p2a": 2, "ftm": 2, "fta": 2, "reb": 2, "ast": 0, "stl": 0, "blk": 1, "to": 2, "pf": 2, "tf": 0, "oreb": 0, "dreb": 2}, {"g": 5, "pts": 3, "p3m": 1, "p3a": 3, "p2m": 0, "p2a": 0, "ftm": 0, "fta": 0, "reb": 2, "ast": 2, "stl": 0, "blk": 0, "to": 1, "pf": 3, "tf": 0, "oreb": 0, "dreb": 2}, {"g": 6, "pts": 4, "p3m": 0, "p3a": 2, "p2m": 2, "p2a": 4, "ftm": 0, "fta": 0, "reb": 2, "ast": 0, "stl": 1, "blk": 1, "to": 0, "pf": 2, "tf": 0, "oreb": 0, "dreb": 2}, {"g": 7, "pts": 11, "p3m": 3, "p3a": 9, "p2m": 0, "p2a": 0, "ftm": 2, "fta": 2, "reb": 3, "ast": 1, "stl": 1, "blk": 0, "to": 1, "pf": 1, "tf": 0, "oreb": 2, "dreb": 1}, {"g": 8, "pts": 0, "p3m": 0, "p3a": 4, "p2m": 0, "p2a": 0, "ftm": 0, "fta": 0, "reb": 2, "ast": 1, "stl": 0, "blk": 0, "to": 1, "pf": 2, "tf": 0, "oreb": 0, "dreb": 2}, {"g": 9, "pts": 9, "p3m": 1, "p3a": 4, "p2m": 3, "p2a": 3, "ftm": 0, "fta": 0, "reb": 4, "ast": 1, "stl": 2, "blk": 0, "to": 0, "pf": 4, "tf": 0, "oreb": 2, "dreb": 2}, {"g": 10, "pts": 2, "p3m": 0, "p3a": 5, "p2m": 1, "p2a": 3, "ftm": 0, "fta": 0, "reb": 2, "ast": 2, "stl": 1, "blk": 0, "to": 0, "pf": 0, "tf": 0, "oreb": 0, "dreb": 2}, {"g": 11, "pts": 5, "p3m": 1, "p3a": 5, "p2m": 1, "p2a": 1, "ftm": 0, "fta": 0, "reb": 5, "ast": 1, "stl": 0, "blk": 0, "to": 0, "pf": 0, "tf": 0, "oreb": 2, "dreb": 3}, {"g": 12, "pts": 8, "p3m": 2, "p3a": 5, "p2m": 0, "p2a": 0, "ftm": 2, "fta": 2, "reb": 2, "ast": 2, "stl": 0, "blk": 0, "to": 0, "pf": 1, "tf": 0, "oreb": 0, "dreb": 2}, {"g": 13, "pts": 6, "p3m": 2, "p3a": 3, "p2m": 0, "p2a": 0, "ftm": 0, "fta": 0, "reb": 2, "ast": 1, "stl": 0, "blk": 1, "to": 2, "pf": 0, "tf": 0, "oreb": 2, "dreb": 0}, {"g": 14, "pts": 1, "p3m": 0, "p3a": 8, "p2m": 0, "p2a": 1, "ftm": 1, "fta": 2, "oreb": 1, "dreb": 1, "reb": 2, "ast": 2, "stl": 1, "blk": 0, "to": 0, "pf": 4, "tf": 0}, {"g": 15, "pts": 10, "p3m": 2, "p3a": 5, "p2m": 1, "p2a": 4, "ftm": 2, "fta": 2, "reb": 11, "ast": 0, "stl": 1, "blk": 1, "to": 2, "pf": 3, "tf": 0, "oreb": 3, "dreb": 8}, {"g": 16, "pts": 8, "p3m": 2, "p3a": 2, "p2m": 1, "p2a": 1, "ftm": 0, "fta": 0, "reb": 2, "ast": 3, "stl": 2, "blk": 0, "to": 1, "pf": 0, "tf": 0, "oreb": 0, "dreb": 2}], "ngames": 16, "pts": 102, "reb": 51, "ast": 21, "stl": 10, "blk": 4, "to": 13, "pf": 28, "tf": 0, "p3m": 20, "p3a": 67, "p2m": 15, "p2a": 27, "ftm": 12, "fta": 14, "fgm": 35, "fga": 94, "ppg": 6.4, "apg": 1.3, "p3pct": 29.9, "p2pct": 55.6, "ftpct": 85.7, "fgpct": 37.2, "oreb": 16, "dreb": 35}, {"name": "鈴木 悠斗", "number": 14, "games": [{"g": 1, "pts": 10, "p3m": 0, "p3a": 1, "p2m": 4, "p2a": 6, "ftm": 2, "fta": 2, "reb": 6, "ast": 8, "stl": 0, "blk": 0, "to": 4, "pf": 3, "tf": 0, "oreb": 1, "dreb": 5}, {"g": 2, "pts": 8, "p3m": 0, "p3a": 0, "p2m": 4, "p2a": 7, "ftm": 0, "fta": 0, "reb": 2, "ast": 4, "stl": 1, "blk": 0, "to": 3, "pf": 0, "tf": 0, "oreb": 1, "dreb": 1}, {"g": 3, "pts": 4, "p3m": 0, "p3a": 0, "p2m": 2, "p2a": 6, "ftm": 0, "fta": 0, "reb": 11, "ast": 2, "stl": 1, "blk": 2, "to": 4, "pf": 3, "tf": 0, "oreb": 5, "dreb": 6}, {"g": 4, "pts": 14, "p3m": 0, "p3a": 2, "p2m": 7, "p2a": 10, "ftm": 0, "fta": 1, "reb": 8, "ast": 6, "stl": 0, "blk": 0, "to": 5, "pf": 2, "tf": 0, "oreb": 1, "dreb": 7}, {"g": 5, "pts": 8, "p3m": 0, "p3a": 0, "p2m": 3, "p2a": 8, "ftm": 2, "fta": 2, "reb": 11, "ast": 3, "stl": 2, "blk": 0, "to": 2, "pf": 1, "tf": 0, "oreb": 3, "dreb": 8}, {"g": 6, "pts": 12, "p3m": 0, "p3a": 0, "p2m": 3, "p2a": 10, "ftm": 6, "fta": 6, "reb": 9, "ast": 7, "stl": 1, "blk": 0, "to": 3, "pf": 2, "tf": 0, "oreb": 5, "dreb": 4}, {"g": 7, "pts": 12, "p3m": 0, "p3a": 0, "p2m": 4, "p2a": 15, "ftm": 4, "fta": 4, "reb": 5, "ast": 2, "stl": 1, "blk": 0, "to": 3, "pf": 1, "tf": 0, "oreb": 1, "dreb": 4}, {"g": 8, "pts": 12, "p3m": 0, "p3a": 0, "p2m": 6, "p2a": 11, "ftm": 0, "fta": 0, "reb": 7, "ast": 6, "stl": 1, "blk": 0, "to": 2, "pf": 3, "tf": 0, "oreb": 4, "dreb": 3}, {"g": 9, "pts": 8, "p3m": 0, "p3a": 0, "p2m": 4, "p2a": 10, "ftm": 0, "fta": 0, "reb": 4, "ast": 6, "stl": 3, "blk": 0, "to": 1, "pf": 3, "tf": 0, "oreb": 2, "dreb": 2}, {"g": 10, "pts": 21, "p3m": 0, "p3a": 0, "p2m": 10, "p2a": 16, "ftm": 1, "fta": 2, "reb": 7, "ast": 5, "stl": 0, "blk": 0, "to": 1, "pf": 0, "tf": 0, "oreb": 2, "dreb": 5}, {"g": 11, "pts": 8, "p3m": 0, "p3a": 0, "p2m": 4, "p2a": 9, "ftm": 0, "fta": 0, "reb": 3, "ast": 1, "stl": 2, "blk": 0, "to": 1, "pf": 3, "tf": 0, "oreb": 0, "dreb": 3}, {"g": 12, "pts": 19, "p3m": 0, "p3a": 0, "p2m": 8, "p2a": 19, "ftm": 3, "fta": 7, "reb": 3, "ast": 3, "stl": 0, "blk": 0, "to": 0, "pf": 0, "tf": 0, "oreb": 0, "dreb": 3}, {"g": 13, "pts": 10, "p3m": 0, "p3a": 0, "p2m": 5, "p2a": 12, "ftm": 0, "fta": 0, "reb": 5, "ast": 3, "stl": 2, "blk": 0, "to": 4, "pf": 4, "tf": 0, "oreb": 2, "dreb": 3}, {"g": 14, "pts": 10, "p3m": 0, "p3a": 0, "p2m": 5, "p2a": 15, "ftm": 0, "fta": 2, "oreb": 1, "dreb": 0, "reb": 1, "ast": 6, "stl": 2, "blk": 1, "to": 0, "pf": 1, "tf": 0}, {"g": 15, "pts": 15, "p3m": 0, "p3a": 0, "p2m": 7, "p2a": 14, "ftm": 1, "fta": 2, "reb": 7, "ast": 2, "stl": 0, "blk": 0, "to": 5, "pf": 2, "tf": 0, "oreb": 2, "dreb": 5}, {"g": 16, "pts": 14, "p3m": 0, "p3a": 0, "p2m": 7, "p2a": 12, "ftm": 0, "fta": 2, "reb": 5, "ast": 4, "stl": 4, "blk": 0, "to": 4, "pf": 1, "tf": 0, "oreb": 2, "dreb": 3}], "ngames": 16, "pts": 185, "reb": 94, "ast": 68, "stl": 20, "blk": 3, "to": 42, "pf": 29, "tf": 0, "p3m": 0, "p3a": 3, "p2m": 83, "p2a": 180, "ftm": 19, "fta": 30, "fgm": 83, "fga": 183, "ppg": 11.6, "apg": 4.2, "p3pct": 0.0, "p2pct": 46.1, "ftpct": 63.3, "fgpct": 45.4, "oreb": 32, "dreb": 62}, {"name": "米山 滉人", "number": 15, "games": [{"g": 1, "pts": 0, "p3m": 0, "p3a": 0, "p2m": 0, "p2a": 1, "ftm": 0, "fta": 0, "reb": 0, "ast": 0, "stl": 0, "blk": 0, "to": 0, "pf": 4, "tf": 0, "oreb": 0, "dreb": 0}, {"g": 2, "pts": 0, "p3m": 0, "p3a": 0, "p2m": 0, "p2a": 0, "ftm": 0, "fta": 0, "reb": 2, "ast": 0, "stl": 0, "blk": 0, "to": 1, "pf": 0, "tf": 0, "oreb": 0, "dreb": 2}, {"g": 5, "pts": 2, "p3m": 0, "p3a": 0, "p2m": 0, "p2a": 1, "ftm": 2, "fta": 2, "reb": 0, "ast": 0, "stl": 0, "blk": 0, "to": 1, "pf": 2, "tf": 0, "oreb": 0, "dreb": 0}, {"g": 7, "pts": 4, "p3m": 0, "p3a": 0, "p2m": 2, "p2a": 4, "ftm": 0, "fta": 0, "reb": 5, "ast": 0, "stl": 0, "blk": 0, "to": 0, "pf": 1, "tf": 0, "oreb": 1, "dreb": 4}, {"g": 8, "pts": 0, "p3m": 0, "p3a": 0, "p2m": 0, "p2a": 3, "ftm": 0, "fta": 0, "reb": 5, "ast": 0, "stl": 0, "blk": 0, "to": 1, "pf": 2, "tf": 0, "oreb": 4, "dreb": 1}, {"g": 9, "pts": 0, "p3m": 0, "p3a": 0, "p2m": 0, "p2a": 1, "ftm": 0, "fta": 0, "reb": 0, "ast": 0, "stl": 0, "blk": 0, "to": 0, "pf": 0, "tf": 0, "oreb": 0, "dreb": 0}, {"g": 10, "pts": 0, "p3m": 0, "p3a": 0, "p2m": 0, "p2a": 1, "ftm": 0, "fta": 0, "reb": 0, "ast": 0, "stl": 0, "blk": 0, "to": 0, "pf": 0, "tf": 1, "oreb": 0, "dreb": 0}, {"g": 14, "pts": 0, "p3m": 0, "p3a": 0, "p2m": 0, "p2a": 0, "ftm": 0, "fta": 0, "oreb": 2, "dreb": 3, "reb": 5, "ast": 0, "stl": 0, "blk": 0, "to": 0, "pf": 0, "tf": 0}, {"g": 16, "pts": 4, "p3m": 0, "p3a": 0, "p2m": 2, "p2a": 2, "ftm": 0, "fta": 0, "reb": 4, "ast": 1, "stl": 1, "blk": 0, "to": 0, "pf": 1, "tf": 0, "oreb": 3, "dreb": 1}], "ngames": 9, "pts": 10, "reb": 21, "ast": 1, "stl": 1, "blk": 0, "to": 3, "pf": 10, "tf": 1, "p3m": 0, "p3a": 0, "p2m": 4, "p2a": 13, "ftm": 2, "fta": 2, "fgm": 4, "fga": 13, "ppg": 1.1, "apg": 0.1, "p3pct": 0, "p2pct": 30.8, "ftpct": 100.0, "fgpct": 30.8, "oreb": 10, "dreb": 11}, {"name": "沼田 凌", "number": 16, "games": [{"g": 1, "pts": 7, "p3m": 0, "p3a": 0, "p2m": 3, "p2a": 6, "ftm": 1, "fta": 3, "reb": 4, "ast": 2, "stl": 1, "blk": 0, "to": 1, "pf": 1, "tf": 0, "oreb": 1, "dreb": 3}, {"g": 2, "pts": 16, "p3m": 0, "p3a": 0, "p2m": 8, "p2a": 15, "ftm": 0, "fta": 0, "reb": 7, "ast": 2, "stl": 1, "blk": 0, "to": 1, "pf": 4, "tf": 0, "oreb": 1, "dreb": 6}, {"g": 3, "pts": 20, "p3m": 0, "p3a": 0, "p2m": 8, "p2a": 13, "ftm": 4, "fta": 6, "reb": 9, "ast": 1, "stl": 0, "blk": 0, "to": 3, "pf": 3, "tf": 0, "oreb": 3, "dreb": 6}, {"g": 4, "pts": 15, "p3m": 0, "p3a": 0, "p2m": 7, "p2a": 8, "ftm": 1, "fta": 2, "reb": 8, "ast": 1, "stl": 0, "blk": 1, "to": 1, "pf": 5, "tf": 0, "oreb": 1, "dreb": 7}, {"g": 5, "pts": 21, "p3m": 0, "p3a": 0, "p2m": 7, "p2a": 16, "ftm": 7, "fta": 10, "reb": 6, "ast": 2, "stl": 1, "blk": 0, "to": 3, "pf": 4, "tf": 0, "oreb": 3, "dreb": 3}, {"g": 6, "pts": 8, "p3m": 0, "p3a": 0, "p2m": 4, "p2a": 8, "ftm": 0, "fta": 0, "reb": 7, "ast": 2, "stl": 3, "blk": 0, "to": 6, "pf": 2, "tf": 0, "oreb": 1, "dreb": 6}, {"g": 7, "pts": 13, "p3m": 0, "p3a": 0, "p2m": 5, "p2a": 12, "ftm": 3, "fta": 3, "reb": 14, "ast": 3, "stl": 3, "blk": 0, "to": 2, "pf": 0, "tf": 0, "oreb": 5, "dreb": 9}, {"g": 8, "pts": 8, "p3m": 0, "p3a": 0, "p2m": 4, "p2a": 9, "ftm": 0, "fta": 0, "reb": 1, "ast": 0, "stl": 0, "blk": 1, "to": 1, "pf": 0, "tf": 0, "oreb": 0, "dreb": 1}, {"g": 9, "pts": 16, "p3m": 0, "p3a": 0, "p2m": 7, "p2a": 12, "ftm": 2, "fta": 2, "reb": 8, "ast": 4, "stl": 3, "blk": 1, "to": 3, "pf": 4, "tf": 0, "oreb": 5, "dreb": 3}, {"g": 10, "pts": 11, "p3m": 0, "p3a": 0, "p2m": 4, "p2a": 6, "ftm": 3, "fta": 3, "reb": 3, "ast": 0, "stl": 0, "blk": 1, "to": 1, "pf": 4, "tf": 0, "oreb": 1, "dreb": 2}, {"g": 11, "pts": 12, "p3m": 0, "p3a": 0, "p2m": 5, "p2a": 14, "ftm": 2, "fta": 5, "reb": 12, "ast": 1, "stl": 1, "blk": 1, "to": 3, "pf": 2, "tf": 0, "oreb": 5, "dreb": 7}, {"g": 12, "pts": 17, "p3m": 0, "p3a": 0, "p2m": 8, "p2a": 11, "ftm": 1, "fta": 1, "reb": 4, "ast": 3, "stl": 3, "blk": 1, "to": 1, "pf": 3, "tf": 0, "oreb": 0, "dreb": 4}, {"g": 13, "pts": 13, "p3m": 0, "p3a": 0, "p2m": 4, "p2a": 9, "ftm": 5, "fta": 6, "reb": 6, "ast": 2, "stl": 0, "blk": 2, "to": 4, "pf": 3, "tf": 0, "oreb": 4, "dreb": 2}], "ngames": 13, "pts": 177, "reb": 89, "ast": 23, "stl": 16, "blk": 8, "to": 30, "pf": 35, "tf": 0, "p3m": 0, "p3a": 0, "p2m": 74, "p2a": 139, "ftm": 29, "fta": 41, "fgm": 74, "fga": 139, "ppg": 13.6, "apg": 1.8, "p3pct": 0, "p2pct": 53.2, "ftpct": 70.7, "fgpct": 53.2, "oreb": 30, "dreb": 59}, {"name": "下川 拓海", "number": 17, "games": [{"g": 1, "pts": 8, "p3m": 1, "p3a": 4, "p2m": 1, "p2a": 4, "ftm": 3, "fta": 4, "reb": 0, "ast": 1, "stl": 1, "blk": 0, "to": 1, "pf": 1, "tf": 0, "oreb": 0, "dreb": 0}, {"g": 2, "pts": 1, "p3m": 0, "p3a": 1, "p2m": 0, "p2a": 2, "ftm": 1, "fta": 2, "reb": 1, "ast": 1, "stl": 1, "blk": 0, "to": 1, "pf": 0, "tf": 0, "oreb": 0, "dreb": 1}, {"g": 4, "pts": 14, "p3m": 1, "p3a": 3, "p2m": 4, "p2a": 8, "ftm": 3, "fta": 3, "reb": 6, "ast": 0, "stl": 0, "blk": 1, "to": 0, "pf": 0, "tf": 0, "oreb": 2, "dreb": 4}, {"g": 5, "pts": 17, "p3m": 4, "p3a": 7, "p2m": 2, "p2a": 5, "ftm": 1, "fta": 3, "reb": 2, "ast": 0, "stl": 1, "blk": 0, "to": 1, "pf": 2, "tf": 0, "oreb": 0, "dreb": 2}, {"g": 6, "pts": 20, "p3m": 4, "p3a": 9, "p2m": 4, "p2a": 6, "ftm": 0, "fta": 1, "reb": 7, "ast": 1, "stl": 0, "blk": 0, "to": 1, "pf": 2, "tf": 0, "oreb": 2, "dreb": 5}, {"g": 8, "pts": 19, "p3m": 2, "p3a": 5, "p2m": 3, "p2a": 8, "ftm": 7, "fta": 11, "reb": 11, "ast": 1, "stl": 0, "blk": 1, "to": 3, "pf": 2, "tf": 0, "oreb": 2, "dreb": 9}, {"g": 9, "pts": 7, "p3m": 1, "p3a": 10, "p2m": 0, "p2a": 5, "ftm": 4, "fta": 4, "reb": 4, "ast": 2, "stl": 1, "blk": 0, "to": 1, "pf": 4, "tf": 0, "oreb": 0, "dreb": 4}, {"g": 10, "pts": 15, "p3m": 3, "p3a": 7, "p2m": 3, "p2a": 4, "ftm": 0, "fta": 0, "reb": 5, "ast": 1, "stl": 1, "blk": 1, "to": 2, "pf": 3, "tf": 0, "oreb": 1, "dreb": 4}, {"g": 11, "pts": 5, "p3m": 0, "p3a": 4, "p2m": 1, "p2a": 2, "ftm": 3, "fta": 5, "reb": 2, "ast": 0, "stl": 0, "blk": 0, "to": 2, "pf": 0, "tf": 0, "oreb": 0, "dreb": 2}, {"g": 12, "pts": 15, "p3m": 2, "p3a": 5, "p2m": 0, "p2a": 5, "ftm": 9, "fta": 11, "reb": 1, "ast": 0, "stl": 1, "blk": 0, "to": 1, "pf": 1, "tf": 0, "oreb": 1, "dreb": 0}, {"g": 13, "pts": 4, "p3m": 0, "p3a": 2, "p2m": 2, "p2a": 3, "ftm": 0, "fta": 1, "reb": 0, "ast": 2, "stl": 0, "blk": 0, "to": 0, "pf": 0, "tf": 0, "oreb": 0, "dreb": 0}, {"g": 14, "pts": 14, "p3m": 2, "p3a": 6, "p2m": 3, "p2a": 7, "ftm": 2, "fta": 2, "oreb": 2, "dreb": 4, "reb": 6, "ast": 1, "stl": 0, "blk": 1, "to": 0, "pf": 2, "tf": 0}, {"g": 15, "pts": 25, "p3m": 4, "p3a": 10, "p2m": 3, "p2a": 11, "ftm": 7, "fta": 8, "reb": 3, "ast": 0, "stl": 0, "blk": 0, "to": 2, "pf": 2, "tf": 1, "oreb": 1, "dreb": 2}, {"g": 16, "pts": 24, "p3m": 3, "p3a": 4, "p2m": 4, "p2a": 6, "ftm": 7, "fta": 8, "reb": 4, "ast": 3, "stl": 2, "blk": 0, "to": 2, "pf": 2, "tf": 0, "oreb": 0, "dreb": 4}], "ngames": 14, "pts": 188, "reb": 52, "ast": 13, "stl": 8, "blk": 4, "to": 17, "pf": 21, "tf": 1, "p3m": 27, "p3a": 77, "p2m": 30, "p2a": 76, "ftm": 47, "fta": 63, "fgm": 57, "fga": 153, "ppg": 13.4, "apg": 0.9, "p3pct": 35.1, "p2pct": 39.5, "ftpct": 74.6, "fgpct": 37.3, "oreb": 11, "dreb": 41}, {"name": "上條 深古都", "number": 18, "games": [{"g": 1, "pts": 2, "p3m": 0, "p3a": 1, "p2m": 1, "p2a": 1, "ftm": 0, "fta": 0, "reb": 1, "ast": 0, "stl": 0, "blk": 0, "to": 1, "pf": 0, "tf": 0, "oreb": 0, "dreb": 1}, {"g": 2, "pts": 5, "p3m": 1, "p3a": 3, "p2m": 1, "p2a": 2, "ftm": 0, "fta": 0, "reb": 6, "ast": 0, "stl": 1, "blk": 0, "to": 2, "pf": 1, "tf": 0, "oreb": 2, "dreb": 4}, {"g": 3, "pts": 6, "p3m": 0, "p3a": 1, "p2m": 2, "p2a": 6, "ftm": 2, "fta": 2, "reb": 5, "ast": 0, "stl": 0, "blk": 0, "to": 0, "pf": 2, "tf": 0, "oreb": 1, "dreb": 4}, {"g": 4, "pts": 2, "p3m": 0, "p3a": 2, "p2m": 1, "p2a": 2, "ftm": 0, "fta": 0, "reb": 1, "ast": 0, "stl": 0, "blk": 0, "to": 2, "pf": 1, "tf": 0, "oreb": 1, "dreb": 0}, {"g": 5, "pts": 7, "p3m": 1, "p3a": 2, "p2m": 2, "p2a": 5, "ftm": 0, "fta": 0, "reb": 2, "ast": 1, "stl": 0, "blk": 0, "to": 0, "pf": 2, "tf": 0, "oreb": 0, "dreb": 2}, {"g": 6, "pts": 4, "p3m": 0, "p3a": 0, "p2m": 2, "p2a": 2, "ftm": 0, "fta": 1, "reb": 1, "ast": 2, "stl": 0, "blk": 0, "to": 2, "pf": 1, "tf": 0, "oreb": 0, "dreb": 1}, {"g": 7, "pts": 8, "p3m": 0, "p3a": 2, "p2m": 4, "p2a": 8, "ftm": 0, "fta": 1, "reb": 1, "ast": 1, "stl": 0, "blk": 0, "to": 0, "pf": 2, "tf": 0, "oreb": 0, "dreb": 1}, {"g": 8, "pts": 5, "p3m": 1, "p3a": 1, "p2m": 1, "p2a": 4, "ftm": 0, "fta": 0, "reb": 6, "ast": 0, "stl": 0, "blk": 1, "to": 1, "pf": 3, "tf": 0, "oreb": 0, "dreb": 6}, {"g": 9, "pts": 0, "p3m": 0, "p3a": 4, "p2m": 0, "p2a": 0, "ftm": 0, "fta": 0, "reb": 0, "ast": 0, "stl": 0, "blk": 0, "to": 0, "pf": 1, "tf": 0, "oreb": 0, "dreb": 0}, {"g": 10, "pts": 2, "p3m": 0, "p3a": 3, "p2m": 1, "p2a": 4, "ftm": 0, "fta": 0, "reb": 3, "ast": 0, "stl": 1, "blk": 0, "to": 1, "pf": 4, "tf": 0, "oreb": 2, "dreb": 1}, {"g": 11, "pts": 3, "p3m": 0, "p3a": 0, "p2m": 1, "p2a": 6, "ftm": 1, "fta": 2, "reb": 3, "ast": 2, "stl": 0, "blk": 0, "to": 0, "pf": 2, "tf": 0, "oreb": 3, "dreb": 0}, {"g": 12, "pts": 0, "p3m": 0, "p3a": 0, "p2m": 0, "p2a": 1, "ftm": 0, "fta": 0, "reb": 1, "ast": 1, "stl": 0, "blk": 0, "to": 0, "pf": 3, "tf": 0, "oreb": 0, "dreb": 1}, {"g": 13, "pts": 8, "p3m": 2, "p3a": 4, "p2m": 1, "p2a": 2, "ftm": 0, "fta": 0, "reb": 7, "ast": 0, "stl": 0, "blk": 0, "to": 1, "pf": 0, "tf": 0, "oreb": 4, "dreb": 3}, {"g": 14, "pts": 2, "p3m": 0, "p3a": 0, "p2m": 1, "p2a": 2, "ftm": 0, "fta": 0, "oreb": 2, "dreb": 2, "reb": 4, "ast": 0, "stl": 1, "blk": 0, "to": 0, "pf": 0, "tf": 0}, {"g": 15, "pts": 0, "p3m": 0, "p3a": 0, "p2m": 0, "p2a": 0, "ftm": 0, "fta": 0, "reb": 0, "ast": 0, "stl": 2, "blk": 0, "to": 2, "pf": 1, "tf": 0, "oreb": 0, "dreb": 0}, {"g": 16, "pts": 5, "p3m": 0, "p3a": 0, "p2m": 2, "p2a": 4, "ftm": 1, "fta": 1, "reb": 2, "ast": 1, "stl": 0, "blk": 0, "to": 0, "pf": 3, "tf": 0, "oreb": 1, "dreb": 1}], "ngames": 16, "pts": 59, "reb": 43, "ast": 8, "stl": 5, "blk": 1, "to": 12, "pf": 26, "tf": 0, "p3m": 5, "p3a": 23, "p2m": 20, "p2a": 49, "ftm": 4, "fta": 7, "fgm": 25, "fga": 72, "ppg": 3.7, "apg": 0.5, "p3pct": 21.7, "p2pct": 40.8, "ftpct": 57.1, "fgpct": 34.7, "oreb": 16, "dreb": 27}, {"name": "松浦 翔太", "number": 32, "games": [{"g": 1, "pts": 9, "p3m": 0, "p3a": 1, "p2m": 4, "p2a": 8, "ftm": 1, "fta": 2, "reb": 4, "ast": 4, "stl": 4, "blk": 0, "to": 1, "pf": 3, "tf": 0, "oreb": 1, "dreb": 3}, {"g": 2, "pts": 6, "p3m": 0, "p3a": 1, "p2m": 3, "p2a": 7, "ftm": 0, "fta": 0, "reb": 8, "ast": 2, "stl": 0, "blk": 0, "to": 2, "pf": 2, "tf": 0, "oreb": 2, "dreb": 6}, {"g": 3, "pts": 12, "p3m": 0, "p3a": 2, "p2m": 5, "p2a": 15, "ftm": 2, "fta": 2, "reb": 3, "ast": 1, "stl": 0, "blk": 0, "to": 4, "pf": 2, "tf": 0, "oreb": 2, "dreb": 1}, {"g": 5, "pts": 10, "p3m": 0, "p3a": 1, "p2m": 5, "p2a": 9, "ftm": 0, "fta": 0, "reb": 3, "ast": 3, "stl": 0, "blk": 0, "to": 3, "pf": 2, "tf": 0, "oreb": 2, "dreb": 1}, {"g": 6, "pts": 9, "p3m": 1, "p3a": 1, "p2m": 3, "p2a": 8, "ftm": 0, "fta": 2, "reb": 2, "ast": 3, "stl": 1, "blk": 0, "to": 1, "pf": 3, "tf": 0, "oreb": 1, "dreb": 1}, {"g": 7, "pts": 17, "p3m": 0, "p3a": 0, "p2m": 7, "p2a": 16, "ftm": 3, "fta": 4, "reb": 5, "ast": 2, "stl": 4, "blk": 1, "to": 2, "pf": 3, "tf": 0, "oreb": 2, "dreb": 3}, {"g": 8, "pts": 16, "p3m": 0, "p3a": 1, "p2m": 7, "p2a": 12, "ftm": 2, "fta": 2, "reb": 4, "ast": 1, "stl": 0, "blk": 0, "to": 1, "pf": 0, "tf": 0, "oreb": 1, "dreb": 3}, {"g": 9, "pts": 11, "p3m": 0, "p3a": 2, "p2m": 5, "p2a": 14, "ftm": 1, "fta": 1, "reb": 3, "ast": 1, "stl": 0, "blk": 0, "to": 0, "pf": 2, "tf": 0, "oreb": 3, "dreb": 0}, {"g": 10, "pts": 15, "p3m": 1, "p3a": 1, "p2m": 5, "p2a": 11, "ftm": 2, "fta": 3, "reb": 3, "ast": 2, "stl": 0, "blk": 0, "to": 0, "pf": 1, "tf": 0, "oreb": 0, "dreb": 3}, {"g": 11, "pts": 10, "p3m": 1, "p3a": 3, "p2m": 3, "p2a": 7, "ftm": 1, "fta": 4, "reb": 1, "ast": 0, "stl": 0, "blk": 0, "to": 2, "pf": 1, "tf": 0, "oreb": 0, "dreb": 1}, {"g": 12, "pts": 5, "p3m": 0, "p3a": 1, "p2m": 2, "p2a": 5, "ftm": 1, "fta": 3, "reb": 9, "ast": 0, "stl": 0, "blk": 0, "to": 2, "pf": 1, "tf": 1, "oreb": 0, "dreb": 9}, {"g": 13, "pts": 12, "p3m": 2, "p3a": 5, "p2m": 2, "p2a": 8, "ftm": 2, "fta": 2, "reb": 7, "ast": 3, "stl": 1, "blk": 1, "to": 4, "pf": 2, "tf": 0, "oreb": 0, "dreb": 7}, {"g": 14, "pts": 22, "p3m": 2, "p3a": 5, "p2m": 6, "p2a": 9, "ftm": 4, "fta": 5, "oreb": 0, "dreb": 3, "reb": 3, "ast": 2, "stl": 1, "blk": 0, "to": 1, "pf": 2, "tf": 0}, {"g": 15, "pts": 3, "p3m": 1, "p3a": 4, "p2m": 0, "p2a": 4, "ftm": 0, "fta": 0, "reb": 5, "ast": 3, "stl": 2, "blk": 0, "to": 3, "pf": 2, "tf": 0, "oreb": 2, "dreb": 3}, {"g": 16, "pts": 19, "p3m": 3, "p3a": 7, "p2m": 5, "p2a": 9, "ftm": 0, "fta": 0, "reb": 7, "ast": 1, "stl": 0, "blk": 0, "to": 3, "pf": 3, "tf": 0, "oreb": 1, "dreb": 6}], "ngames": 15, "pts": 176, "reb": 67, "ast": 28, "stl": 13, "blk": 2, "to": 29, "pf": 29, "tf": 1, "p3m": 11, "p3a": 35, "p2m": 62, "p2a": 142, "ftm": 19, "fta": 30, "fgm": 73, "fga": 177, "ppg": 11.7, "apg": 1.9, "p3pct": 31.4, "p2pct": 43.7, "ftpct": 63.3, "fgpct": 41.2, "oreb": 17, "dreb": 50}, {"name": "三浦 望", "number": 33, "games": [{"g": 1, "pts": 2, "p3m": 0, "p3a": 1, "p2m": 1, "p2a": 2, "ftm": 0, "fta": 0, "reb": 5, "ast": 0, "stl": 0, "blk": 0, "to": 2, "pf": 2, "tf": 0, "oreb": 0, "dreb": 5}, {"g": 2, "pts": 0, "p3m": 0, "p3a": 2, "p2m": 0, "p2a": 1, "ftm": 0, "fta": 0, "reb": 2, "ast": 0, "stl": 1, "blk": 0, "to": 3, "pf": 2, "tf": 0, "oreb": 0, "dreb": 2}, {"g": 3, "pts": 6, "p3m": 1, "p3a": 1, "p2m": 0, "p2a": 3, "ftm": 3, "fta": 4, "reb": 8, "ast": 0, "stl": 2, "blk": 0, "to": 2, "pf": 0, "tf": 0, "oreb": 0, "dreb": 8}, {"g": 4, "pts": 0, "p3m": 0, "p3a": 2, "p2m": 0, "p2a": 0, "ftm": 0, "fta": 0, "reb": 4, "ast": 2, "stl": 1, "blk": 0, "to": 0, "pf": 0, "tf": 0, "oreb": 0, "dreb": 4}, {"g": 5, "pts": 9, "p3m": 1, "p3a": 1, "p2m": 3, "p2a": 3, "ftm": 0, "fta": 0, "reb": 1, "ast": 1, "stl": 2, "blk": 0, "to": 2, "pf": 1, "tf": 0, "oreb": 0, "dreb": 1}, {"g": 6, "pts": 7, "p3m": 1, "p3a": 2, "p2m": 1, "p2a": 2, "ftm": 2, "fta": 2, "reb": 3, "ast": 1, "stl": 1, "blk": 0, "to": 1, "pf": 1, "tf": 0, "oreb": 0, "dreb": 3}, {"g": 7, "pts": 2, "p3m": 0, "p3a": 1, "p2m": 1, "p2a": 4, "ftm": 0, "fta": 0, "reb": 3, "ast": 1, "stl": 2, "blk": 0, "to": 1, "pf": 2, "tf": 0, "oreb": 0, "dreb": 3}, {"g": 8, "pts": 2, "p3m": 0, "p3a": 2, "p2m": 1, "p2a": 1, "ftm": 0, "fta": 0, "reb": 2, "ast": 3, "stl": 1, "blk": 0, "to": 1, "pf": 4, "tf": 0, "oreb": 0, "dreb": 2}, {"g": 9, "pts": 9, "p3m": 3, "p3a": 7, "p2m": 0, "p2a": 0, "ftm": 0, "fta": 0, "reb": 4, "ast": 1, "stl": 0, "blk": 0, "to": 0, "pf": 2, "tf": 0, "oreb": 0, "dreb": 4}, {"g": 10, "pts": 3, "p3m": 1, "p3a": 2, "p2m": 0, "p2a": 1, "ftm": 0, "fta": 0, "reb": 0, "ast": 1, "stl": 0, "blk": 0, "to": 0, "pf": 1, "tf": 0, "oreb": 0, "dreb": 0}, {"g": 11, "pts": 0, "p3m": 0, "p3a": 2, "p2m": 0, "p2a": 0, "ftm": 0, "fta": 0, "reb": 1, "ast": 2, "stl": 0, "blk": 0, "to": 0, "pf": 0, "tf": 0, "oreb": 0, "dreb": 1}, {"g": 12, "pts": 2, "p3m": 0, "p3a": 1, "p2m": 1, "p2a": 2, "ftm": 0, "fta": 0, "reb": 1, "ast": 2, "stl": 0, "blk": 0, "to": 1, "pf": 3, "tf": 0, "oreb": 0, "dreb": 1}, {"g": 13, "pts": 0, "p3m": 0, "p3a": 1, "p2m": 0, "p2a": 0, "ftm": 0, "fta": 0, "reb": 2, "ast": 0, "stl": 0, "blk": 0, "to": 0, "pf": 2, "tf": 0, "oreb": 0, "dreb": 2}, {"g": 14, "pts": 0, "p3m": 0, "p3a": 2, "p2m": 0, "p2a": 1, "ftm": 0, "fta": 0, "oreb": 0, "dreb": 2, "reb": 2, "ast": 1, "stl": 1, "blk": 0, "to": 2, "pf": 1, "tf": 0}, {"g": 15, "pts": 2, "p3m": 0, "p3a": 0, "p2m": 1, "p2a": 1, "ftm": 0, "fta": 0, "reb": 0, "ast": 0, "stl": 1, "blk": 0, "to": 1, "pf": 1, "tf": 0, "oreb": 0, "dreb": 0}, {"g": 16, "pts": 2, "p3m": 0, "p3a": 0, "p2m": 1, "p2a": 1, "ftm": 0, "fta": 0, "reb": 1, "ast": 0, "stl": 0, "blk": 0, "to": 0, "pf": 2, "tf": 0, "oreb": 0, "dreb": 1}], "ngames": 16, "pts": 46, "reb": 39, "ast": 15, "stl": 12, "blk": 0, "to": 16, "pf": 24, "tf": 0, "p3m": 7, "p3a": 27, "p2m": 10, "p2a": 22, "ftm": 5, "fta": 6, "fgm": 17, "fga": 49, "ppg": 2.9, "apg": 0.9, "p3pct": 25.9, "p2pct": 45.5, "ftpct": 83.3, "fgpct": 34.7, "oreb": 0, "dreb": 39}, {"name": "竹田 寛人", "number": 48, "games": [{"g": 1, "pts": 24, "p3m": 3, "p3a": 7, "p2m": 7, "p2a": 15, "ftm": 1, "fta": 3, "reb": 7, "ast": 1, "stl": 0, "blk": 0, "to": 1, "pf": 1, "tf": 0, "oreb": 2, "dreb": 5}, {"g": 2, "pts": 16, "p3m": 0, "p3a": 4, "p2m": 7, "p2a": 11, "ftm": 2, "fta": 2, "reb": 9, "ast": 2, "stl": 1, "blk": 0, "to": 2, "pf": 1, "tf": 0, "oreb": 5, "dreb": 4}, {"g": 4, "pts": 16, "p3m": 0, "p3a": 4, "p2m": 5, "p2a": 11, "ftm": 6, "fta": 8, "reb": 1, "ast": 0, "stl": 0, "blk": 0, "to": 1, "pf": 1, "tf": 0, "oreb": 1, "dreb": 0}, {"g": 6, "pts": 19, "p3m": 3, "p3a": 8, "p2m": 4, "p2a": 7, "ftm": 2, "fta": 2, "reb": 4, "ast": 3, "stl": 0, "blk": 0, "to": 2, "pf": 2, "tf": 0, "oreb": 1, "dreb": 3}, {"g": 8, "pts": 3, "p3m": 1, "p3a": 1, "p2m": 0, "p2a": 1, "ftm": 0, "fta": 0, "reb": 1, "ast": 2, "stl": 0, "blk": 0, "to": 0, "pf": 0, "tf": 0, "oreb": 1, "dreb": 0}, {"g": 9, "pts": 26, "p3m": 5, "p3a": 12, "p2m": 5, "p2a": 10, "ftm": 1, "fta": 2, "reb": 6, "ast": 2, "stl": 0, "blk": 0, "to": 1, "pf": 0, "tf": 0, "oreb": 2, "dreb": 4}, {"g": 11, "pts": 10, "p3m": 1, "p3a": 4, "p2m": 3, "p2a": 11, "ftm": 1, "fta": 7, "reb": 1, "ast": 2, "stl": 0, "blk": 1, "to": 1, "pf": 1, "tf": 0, "oreb": 1, "dreb": 0}, {"g": 13, "pts": 13, "p3m": 3, "p3a": 7, "p2m": 2, "p2a": 5, "ftm": 0, "fta": 0, "reb": 5, "ast": 1, "stl": 0, "blk": 2, "to": 0, "pf": 1, "tf": 0, "oreb": 2, "dreb": 3}, {"g": 14, "pts": 8, "p3m": 1, "p3a": 7, "p2m": 1, "p2a": 3, "ftm": 3, "fta": 4, "oreb": 2, "dreb": 2, "reb": 4, "ast": 1, "stl": 0, "blk": 0, "to": 0, "pf": 0, "tf": 0}, {"g": 15, "pts": 4, "p3m": 0, "p3a": 3, "p2m": 1, "p2a": 7, "ftm": 2, "fta": 4, "reb": 4, "ast": 0, "stl": 0, "blk": 0, "to": 0, "pf": 1, "tf": 0, "oreb": 1, "dreb": 3}, {"g": 16, "pts": 24, "p3m": 3, "p3a": 6, "p2m": 3, "p2a": 10, "ftm": 9, "fta": 12, "reb": 1, "ast": 3, "stl": 1, "blk": 0, "to": 1, "pf": 0, "tf": 0, "oreb": 0, "dreb": 1}], "ngames": 11, "pts": 163, "reb": 43, "ast": 17, "stl": 2, "blk": 3, "to": 9, "pf": 8, "tf": 0, "p3m": 20, "p3a": 63, "p2m": 38, "p2a": 91, "ftm": 27, "fta": 44, "fgm": 58, "fga": 154, "ppg": 14.8, "apg": 1.5, "p3pct": 31.7, "p2pct": 41.8, "ftpct": 61.4, "fgpct": 37.7, "oreb": 18, "dreb": 25}, {"name": "松井 秀樹", "number": 52, "games": [{"g": 1, "pts": 2, "p3m": 0, "p3a": 0, "p2m": 1, "p2a": 1, "ftm": 0, "fta": 0, "reb": 4, "ast": 0, "stl": 0, "blk": 0, "to": 0, "pf": 3, "tf": 0, "oreb": 1, "dreb": 3}, {"g": 2, "pts": 2, "p3m": 0, "p3a": 0, "p2m": 1, "p2a": 3, "ftm": 0, "fta": 2, "reb": 1, "ast": 0, "stl": 0, "blk": 0, "to": 0, "pf": 2, "tf": 0, "oreb": 0, "dreb": 1}, {"g": 3, "pts": 6, "p3m": 0, "p3a": 0, "p2m": 3, "p2a": 4, "ftm": 0, "fta": 0, "reb": 1, "ast": 0, "stl": 0, "blk": 0, "to": 0, "pf": 1, "tf": 0, "oreb": 1, "dreb": 0}, {"g": 4, "pts": 3, "p3m": 0, "p3a": 0, "p2m": 1, "p2a": 2, "ftm": 1, "fta": 1, "reb": 4, "ast": 1, "stl": 0, "blk": 2, "to": 2, "pf": 1, "tf": 0, "oreb": 1, "dreb": 3}, {"g": 5, "pts": 4, "p3m": 0, "p3a": 0, "p2m": 2, "p2a": 2, "ftm": 0, "fta": 1, "reb": 4, "ast": 1, "stl": 0, "blk": 0, "to": 0, "pf": 1, "tf": 0, "oreb": 2, "dreb": 2}, {"g": 6, "pts": 0, "p3m": 0, "p3a": 0, "p2m": 0, "p2a": 1, "ftm": 0, "fta": 0, "reb": 4, "ast": 0, "stl": 0, "blk": 0, "to": 2, "pf": 0, "tf": 0, "oreb": 2, "dreb": 2}, {"g": 7, "pts": 4, "p3m": 0, "p3a": 0, "p2m": 2, "p2a": 4, "ftm": 0, "fta": 0, "reb": 3, "ast": 0, "stl": 0, "blk": 2, "to": 1, "pf": 1, "tf": 0, "oreb": 1, "dreb": 2}, {"g": 8, "pts": 6, "p3m": 0, "p3a": 0, "p2m": 3, "p2a": 4, "ftm": 0, "fta": 0, "reb": 2, "ast": 0, "stl": 0, "blk": 1, "to": 0, "pf": 0, "tf": 0, "oreb": 0, "dreb": 2}, {"g": 9, "pts": 0, "p3m": 0, "p3a": 0, "p2m": 0, "p2a": 0, "ftm": 0, "fta": 0, "reb": 0, "ast": 0, "stl": 0, "blk": 0, "to": 0, "pf": 0, "tf": 0, "oreb": 0, "dreb": 0}, {"g": 10, "pts": 8, "p3m": 0, "p3a": 0, "p2m": 3, "p2a": 7, "ftm": 2, "fta": 4, "reb": 8, "ast": 0, "stl": 1, "blk": 4, "to": 4, "pf": 2, "tf": 0, "oreb": 6, "dreb": 2}, {"g": 11, "pts": 10, "p3m": 0, "p3a": 0, "p2m": 4, "p2a": 5, "ftm": 2, "fta": 2, "reb": 5, "ast": 0, "stl": 0, "blk": 0, "to": 0, "pf": 1, "tf": 0, "oreb": 1, "dreb": 4}, {"g": 12, "pts": 0, "p3m": 0, "p3a": 0, "p2m": 0, "p2a": 1, "ftm": 0, "fta": 0, "reb": 2, "ast": 0, "stl": 0, "blk": 0, "to": 0, "pf": 3, "tf": 0, "oreb": 0, "dreb": 2}, {"g": 13, "pts": 0, "p3m": 0, "p3a": 0, "p2m": 0, "p2a": 0, "ftm": 0, "fta": 0, "reb": 0, "ast": 0, "stl": 0, "blk": 0, "to": 1, "pf": 1, "tf": 0, "oreb": 0, "dreb": 0}, {"g": 14, "pts": 4, "p3m": 0, "p3a": 0, "p2m": 2, "p2a": 2, "ftm": 0, "fta": 0, "oreb": 0, "dreb": 2, "reb": 2, "ast": 0, "stl": 0, "blk": 1, "to": 1, "pf": 4, "tf": 0}, {"g": 15, "pts": 10, "p3m": 0, "p3a": 0, "p2m": 5, "p2a": 8, "ftm": 0, "fta": 0, "reb": 3, "ast": 1, "stl": 0, "blk": 1, "to": 0, "pf": 4, "tf": 0, "oreb": 2, "dreb": 1}, {"g": 16, "pts": 2, "p3m": 0, "p3a": 0, "p2m": 1, "p2a": 3, "ftm": 0, "fta": 2, "reb": 1, "ast": 0, "stl": 0, "blk": 1, "to": 1, "pf": 2, "tf": 0, "oreb": 1, "dreb": 0}], "ngames": 16, "pts": 61, "reb": 44, "ast": 3, "stl": 1, "blk": 12, "to": 12, "pf": 26, "tf": 0, "p3m": 0, "p3a": 0, "p2m": 28, "p2a": 47, "ftm": 5, "fta": 12, "fgm": 28, "fga": 47, "ppg": 3.8, "apg": 0.2, "p3pct": 0, "p2pct": 59.6, "ftpct": 41.7, "fgpct": 59.6, "oreb": 18, "dreb": 26}, {"name": "後藤 大輝", "number": 87, "games": [{"g": 1, "pts": 6, "p3m": 2, "p3a": 8, "p2m": 0, "p2a": 0, "ftm": 0, "fta": 0, "reb": 4, "ast": 1, "stl": 2, "blk": 0, "to": 1, "pf": 3, "tf": 1, "oreb": 0, "dreb": 4}, {"g": 2, "pts": 13, "p3m": 3, "p3a": 9, "p2m": 2, "p2a": 5, "ftm": 0, "fta": 0, "reb": 8, "ast": 1, "stl": 0, "blk": 0, "to": 1, "pf": 2, "tf": 0, "oreb": 2, "dreb": 6}, {"g": 3, "pts": 11, "p3m": 3, "p3a": 8, "p2m": 1, "p2a": 3, "ftm": 0, "fta": 0, "reb": 5, "ast": 2, "stl": 1, "blk": 0, "to": 0, "pf": 1, "tf": 0, "oreb": 0, "dreb": 5}, {"g": 4, "pts": 5, "p3m": 1, "p3a": 7, "p2m": 1, "p2a": 3, "ftm": 0, "fta": 0, "reb": 4, "ast": 4, "stl": 2, "blk": 0, "to": 1, "pf": 4, "tf": 0, "oreb": 1, "dreb": 3}, {"g": 5, "pts": 5, "p3m": 1, "p3a": 7, "p2m": 1, "p2a": 2, "ftm": 0, "fta": 2, "reb": 12, "ast": 1, "stl": 0, "blk": 0, "to": 2, "pf": 3, "tf": 0, "oreb": 4, "dreb": 8}, {"g": 6, "pts": 9, "p3m": 3, "p3a": 9, "p2m": 0, "p2a": 0, "ftm": 0, "fta": 0, "reb": 10, "ast": 1, "stl": 2, "blk": 0, "to": 1, "pf": 2, "tf": 0, "oreb": 2, "dreb": 8}, {"g": 7, "pts": 3, "p3m": 1, "p3a": 7, "p2m": 0, "p2a": 0, "ftm": 0, "fta": 0, "reb": 2, "ast": 2, "stl": 2, "blk": 1, "to": 0, "pf": 3, "tf": 0, "oreb": 1, "dreb": 1}, {"g": 8, "pts": 5, "p3m": 1, "p3a": 8, "p2m": 1, "p2a": 2, "ftm": 0, "fta": 0, "reb": 6, "ast": 1, "stl": 2, "blk": 0, "to": 0, "pf": 3, "tf": 0, "oreb": 2, "dreb": 4}, {"g": 10, "pts": 2, "p3m": 0, "p3a": 5, "p2m": 1, "p2a": 1, "ftm": 0, "fta": 0, "reb": 1, "ast": 1, "stl": 1, "blk": 0, "to": 1, "pf": 1, "tf": 0, "oreb": 1, "dreb": 0}, {"g": 11, "pts": 3, "p3m": 0, "p3a": 5, "p2m": 1, "p2a": 3, "ftm": 1, "fta": 2, "reb": 5, "ast": 1, "stl": 0, "blk": 0, "to": 1, "pf": 3, "tf": 0, "oreb": 2, "dreb": 3}, {"g": 12, "pts": 16, "p3m": 4, "p3a": 10, "p2m": 1, "p2a": 4, "ftm": 2, "fta": 2, "reb": 7, "ast": 3, "stl": 4, "blk": 0, "to": 0, "pf": 3, "tf": 0, "oreb": 3, "dreb": 4}, {"g": 13, "pts": 3, "p3m": 1, "p3a": 7, "p2m": 0, "p2a": 2, "ftm": 0, "fta": 0, "reb": 6, "ast": 2, "stl": 1, "blk": 0, "to": 0, "pf": 4, "tf": 0, "oreb": 2, "dreb": 4}, {"g": 14, "pts": 13, "p3m": 2, "p3a": 9, "p2m": 2, "p2a": 2, "ftm": 3, "fta": 4, "oreb": 3, "dreb": 5, "reb": 8, "ast": 0, "stl": 0, "blk": 0, "to": 0, "pf": 2, "tf": 0}, {"g": 15, "pts": 3, "p3m": 1, "p3a": 6, "p2m": 0, "p2a": 1, "ftm": 0, "fta": 0, "reb": 5, "ast": 3, "stl": 1, "blk": 0, "to": 0, "pf": 4, "tf": 0, "oreb": 1, "dreb": 4}, {"g": 16, "pts": 7, "p3m": 1, "p3a": 3, "p2m": 1, "p2a": 1, "ftm": 2, "fta": 2, "reb": 5, "ast": 1, "stl": 0, "blk": 0, "to": 2, "pf": 3, "tf": 0, "oreb": 1, "dreb": 4}], "ngames": 15, "pts": 104, "reb": 88, "ast": 24, "stl": 18, "blk": 1, "to": 10, "pf": 41, "tf": 1, "p3m": 24, "p3a": 108, "p2m": 12, "p2a": 29, "ftm": 8, "fta": 12, "fgm": 36, "fga": 137, "ppg": 6.9, "apg": 1.6, "p3pct": 22.2, "p2pct": 41.4, "ftpct": 66.7, "fgpct": 26.3, "oreb": 25, "dreb": 63}, {"name": "山本 健太", "number": 91, "games": [{"g": 13, "pts": 0, "p3m": 0, "p3a": 0, "p2m": 0, "p2a": 2, "ftm": 0, "fta": 0, "reb": 1, "ast": 0, "stl": 0, "blk": 1, "to": 0, "pf": 0, "tf": 0, "oreb": 1, "dreb": 0}], "ngames": 1, "pts": 0, "reb": 1, "ast": 0, "stl": 0, "blk": 1, "to": 0, "pf": 0, "tf": 0, "p3m": 0, "p3a": 0, "p2m": 0, "p2a": 2, "ftm": 0, "fta": 0, "fgm": 0, "fga": 2, "ppg": 0.0, "apg": 0.0, "p3pct": 0, "p2pct": 0.0, "ftpct": 0, "fgpct": 0.0, "oreb": 1, "dreb": 0}];
+
+const LEAGUE_RANK = [["日本無線", "2", "福田 侑介", 42, 14], ["日本無線", "5", "玉城 啓太", 178, 37], ["日本無線", "12", "千代 虎央太", 45, 7], ["日本無線", "13", "石井 悠太", 168, 28], ["日本無線", "22", "米澤 協平", 113, 5], ["日本無線", "24", "二見 健太", 20, 2], ["日本無線", "28", "濱野 裕稀", 47, 3], ["日本無線", "35", "永沼 創汰朗", 75, 10], ["日本無線", "15(44)", "本多 青", 155, 10], ["日本無線", "56", "永田 渉", 47, 4], ["日本無線", "93", "畠中 和輝", 44, 0], ["日本無線", "99", "原 大晴", 31, 0], ["黒田電機", "2", "吉川 拓哉", 52, 0], ["黒田電機", "9", "谷川 海斗", 224, 35], ["黒田電機", "10", "島村 亜留", 158, 16], ["黒田電機", "18", "米本 信也", 106, 2], ["黒田電機", "22", "長南 朝成", 37, 3], ["黒田電機", "26", "佐々木 大輔", 69, 13], ["黒田電機", "31", "吉本 龍星", 114, 5], ["黒田電機", "81", "森岡 裕貴", 154, 15], ["黒田電機", "91", "深津 章太", 17, 1], ["曙ブレーキ工業", "1", "細川 翔平", 177, 15], ["曙ブレーキ工業", "3", "田中 志門", 185, 38], ["曙ブレーキ工業", "5", "山本 大貴", 68, 0], ["曙ブレーキ工業", "9", "大滝 唯人", 171, 31], ["曙ブレーキ工業", "11", "比嘉 崇光", 188, 16], ["曙ブレーキ工業", "12", "オウマ エリックジャガニ－", 162, 1], ["曙ブレーキ工業", "13", "森田 翔伍", 15, 0], ["曙ブレーキ工業", "15", "筑井 大空", 50, 11], ["曙ブレーキ工業", "31", "戸田 貫太", 137, 11], ["曙ブレーキ工業", "46", "河田 優人", 151, 19], ["曙ブレーキ工業", "55", "井上 翔太", 28, 1], ["曙ブレーキ工業", "70", "飯塚 和生", 11, 0], ["曙ブレーキ工業", "88", "粟屋 颯太", 31, 1], ["三井住友海上火災", "0", "窪田 俊祐", 10, 0], ["三井住友海上火災", "1", "初宮 嘉一", 4, 0], ["三井住友海上火災", "2", "小林 拓", 52, 10], ["三井住友海上火災", "3", "石原 卓", 105, 8], ["三井住友海上火災", "5", "新保 寛人", 64, 12], ["三井住友海上火災", "8", "川口 颯太", 3, 1], ["三井住友海上火災", "9", "黒木 丈", 162, 29], ["三井住友海上火災", "12", "小野 功稀", 21, 2], ["三井住友海上火災", "13", "松山 雄亮", 21, 4], ["三井住友海上火災", "16", "勅使河原 広希", 62, 6], ["三井住友海上火災", "17", "若月 遼", 115, 21], ["三井住友海上火災", "18", "川口 頌太", 3, 0], ["三井住友海上火災", "22", "大畑 慈英", 37, 3], ["三井住友海上火災", "34", "池田 慶次郎", 83, 16], ["三井住友海上火災", "41", "小室 悠太郎", 105, 17], ["アクアテック", "0", "片山 恒星", 16, 2], ["アクアテック", "1", "立石 宝龍", 46, 4], ["アクアテック", "3", "山本 エドワード", 3, 1], ["アクアテック", "7", "塩川 楓", 3, 1], ["アクアテック", "11", "良知 宏大", 103, 17], ["アクアテック", "13", "西 将志", 51, 10], ["アクアテック", "18", "山田 虎汰", 36, 4], ["アクアテック", "19", "渡部 輝", 34, 6], ["アクアテック", "23", "北村 悠樹", 31, 9], ["アクアテック", "27", "金 起鉉", 28, 0], ["アクアテック", "34", "工藤 卓哉", 132, 5], ["アクアテック", "45", "ジェン アビブ", 142, 0], ["アクアテック", "47", "品田 真吾", 87, 19], ["アクアテック", "69", "喜多 伊総", 70, 12], ["アクアテック", "77", "若松 弘優", 5, 0], ["アクアテック", "81", "阿部 ユ馬", 107, 17], ["新生紙パルプ", "5", "後藤 晴", 102, 20], ["新生紙パルプ", "14", "鈴木 悠斗", 185, 0], ["新生紙パルプ", "15", "米山 滉人", 10, 4], ["新生紙パルプ", "16", "堀野 凌", 177, 0], ["新生紙パルプ", "17", "下川 拓海", 188, 23], ["新生紙パルプ", "18", "上條 深古都", 59, 5], ["新生紙パルプ", "32", "松浦 翔太", 176, 11], ["新生紙パルプ", "33", "三浦 望", 46, 7], ["新生紙パルプ", "48", "竹田 寛人", 163, 20], ["新生紙パルプ", "52", "松井 秀樹", 61, 0], ["新生紙パルプ", "87", "後藤 大輝", 104, 24], ["横浜GIGA SPIRITS", "7", "勝 勇斗", 176, 20], ["横浜GIGA SPIRITS", "12", "太田 誠", 162, 13], ["横浜GIGA SPIRITS", "13", "西野 樹", 3, 1], ["横浜GIGA SPIRITS", "14", "望月 渚生", 71, 11], ["横浜GIGA SPIRITS", "15", "山本 雄月", 83, 4], ["横浜GIGA SPIRITS", "16", "加藤 穂高", 25, 5], ["横浜GIGA SPIRITS", "17", "松山 魁武", 19, 3], ["横浜GIGA SPIRITS", "18", "津野 裕俊", 96, 9], ["横浜GIGA SPIRITS", "25", "齋藤 裕太", 66, 17], ["横浜GIGA SPIRITS", "29", "後藤 雅史", 51, 3], ["横浜GIGA SPIRITS", "33", "鴇田 輝也", 13, 0], ["横浜GIGA SPIRITS", "35", "平田 航大", 2, 0], ["横浜GIGA SPIRITS", "40", "竹内 綾哉", 17, 1], ["横浜GIGA SPIRITS", "41", "杉澤 ロメオ", 44, 0], ["横浜GIGA SPIRITS", "45", "小林 旭", 12, 0], ["横浜GIGA SPIRITS", "55", "成瀬 新司", 85, 18], ["横浜GIGA SPIRITS", "67", "安田 幸太郎", 1, 0], ["横浜GIGA SPIRITS", "75", "宮永 颯太", 15, 0], ["NTT東日本東京", "2", "渡邊 亮", 3, 1], ["NTT東日本東京", "3", "近藤 虎ノ介", 41, 2], ["NTT東日本東京", "6", "程 柏彰", 28, 0], ["NTT東日本東京", "7", "中村 隼士", 96, 6], ["NTT東日本東京", "8", "臼井 将也", 28, 4], ["NTT東日本東京", "10", "庄子 立稀", 97, 11], ["NTT東日本東京", "11", "和田 麗空", 9, 0], ["NTT東日本東京", "14", "杉山 直人", 85, 13], ["NTT東日本東京", "15", "小林 大幹", 12, 3], ["NTT東日本東京", "21", "丹波 偉人", 56, 2], ["NTT東日本東京", "27", "景山 隼生", 24, 7], ["NTT東日本東京", "35", "冨永 涼介", 21, 0], ["NTT東日本東京", "55", "福島 凜", 55, 4], ["NTT東日本東京", "91", "染中 渉", 15, 3], ["大塚商会", "2", "町田 愼太郎", 60, 16], ["大塚商会", "7", "ニヨキゼラ イーヴェ", 165, 0], ["大塚商会", "11", "郷原 隼人", 91, 10], ["大塚商会", "17", "田村 晋", 60, 16], ["大塚商会", "18", "両角 哲", 24, 0], ["大塚商会", "21", "岡部 優希", 75, 11], ["大塚商会", "31", "早川 雄大", 14, 2], ["大塚商会", "49", "飯田 鴻朗", 14, 2], ["大塚商会", "55", "小林 礼秧", 75, 19], ["大塚商会", "81", "千葉 雄登", 3, 0], ["大塚商会", "28", "ディアラ オマール", 187, 1], ["プレス工業", "3", "目良 健", 70, 11], ["プレス工業", "5", "鈴木 治輝", 19, 1], ["プレス工業", "8", "長友 祐輔", 45, 3], ["プレス工業", "9", "永田 耕大", 15, 2], ["プレス工業", "13", "高田 洸希", 114, 10], ["プレス工業", "20", "加納 直輝", 119, 12], ["プレス工業", "22", "村鳥 匠", 136, 1], ["プレス工業", "24", "手塚 翼", 97, 11], ["プレス工業", "25", "水城 堅斗", 6, 0], ["プレス工業", "26", "笹村 淳二", 109, 10], ["プレス工業", "29", "村上 旦憲", 85, 6], ["プレス工業", "33", "富山 仁志", 59, 3], ["プレス工業", "37", "川島 弥真", 22, 2], ["プレス工業", "39", "菊池 陽斗", 6, 4], ["プレス工業", "74", "隈元 治輝", 155, 29], ["プレス工業", "35", "ボンゴ ジロン", 25, 3], ["LEOVISTA KASHIWA", "1", "木島 優", 131, 29], ["LEOVISTA KASHIWA", "2", "松田 健汰", 46, 3], ["LEOVISTA KASHIWA", "5", "鈴木 隆太郎", 194, 36], ["LEOVISTA KASHIWA", "6", "シラエルハジ アサン", 116, 5], ["LEOVISTA KASHIWA", "7", "百目木 翔馬", 21, 4], ["LEOVISTA KASHIWA", "12", "シェイク ケイタ", 264, 12], ["LEOVISTA KASHIWA", "14", "桜井 理人", 98, 13], ["LEOVISTA KASHIWA", "21", "野内 拓実", 85, 20], ["LEOVISTA KASHIWA", "26", "築館 俊介", 35, 1], ["LEOVISTA KASHIWA", "27", "飯泉 陸斗", 148, 24], ["LEOVISTA KASHIWA", "55", "米田 祐翔", 171, 32], ["LEOVISTA KASHIWA", "77", "金岡 大河", 90, 14], ["三菱UFJ銀行", "0", "佐藤 翔太", 165, 5], ["三菱UFJ銀行", "2", "戸堀 春輝", 320, 47], ["三菱UFJ銀行", "3", "今村 晋也", 8, 1], ["三菱UFJ銀行", "5", "高地 秀明", 24, 0], ["三菱UFJ銀行", "6", "菅野 達海", 81, 0], ["三菱UFJ銀行", "9", "山本 康瑛", 26, 5], ["三菱UFJ銀行", "13", "塚本 晃将", 34, 5], ["三菱UFJ銀行", "14", "秋本 馨", 31, 5], ["三菱UFJ銀行", "15", "樋口 雄気", 86, 16], ["三菱UFJ銀行", "17", "保泉 遼", 220, 26], ["三菱UFJ銀行", "24", "栗原 拓哉", 223, 43], ["三菱UFJ銀行", "33", "鈴木 耀", 79, 15], ["三菱UFJ銀行", "39", "高島 孝太郎", 19, 3]];
+// [チーム, 背番号, 選手名, 総得点, 3P成功本数] 出典:2026年度 得点王・3P賞 集計スプレッドシート
+
+const $app = document.getElementById('app');
+const tabs = document.querySelectorAll('.tab');
+let currentView = 'second';
+let selectedPlayer = DATA[0].name;
+let selectedMetric = 'pts';
+let selectedTop7 = '新生紙パルプ';
+
+tabs.forEach(t => t.addEventListener('click', () => {
+  tabs.forEach(x => x.classList.remove('active'));
+  t.classList.add('active');
+  currentView = t.dataset.view;
+  render();
+}));
+
+function teamTotal(key){ return DATA.reduce((s,p)=>s+p[key],0); }
+
+const STANDINGS = [
+  {rank:1, team:"LEOVISTA KASHIWA", w:11, l:1, d:0, pf:1106, pa:923, diff:183, pts:33, mark:""},
+  {rank:2, team:"新生紙パルプ", w:10, l:2, d:0, pf:947, pa:868, diff:79, pts:30, mark:""},
+  {rank:3, team:"三菱UFJ銀行", w:9, l:3, d:0, pf:973, pa:935, diff:38, pts:27, mark:""},
+  {rank:4, team:"日本無線", w:8, l:4, d:0, pf:965, pa:854, diff:111, pts:24, mark:""},
+  {rank:5, team:"プレス工業", w:7, l:5, d:0, pf:923, pa:943, diff:-20, pts:21, mark:""},
+  {rank:6, team:"大塚商会", w:6, l:6, d:0, pf:881, pa:901, diff:-20, pts:18, mark:"★●"},
+  {rank:7, team:"曙ブレーキ工業", w:6, l:6, d:0, pf:980, pa:895, diff:85, pts:18, mark:"★●"},
+  {rank:8, team:"横浜GIGA SPIRITS", w:6, l:6, d:0, pf:934, pa:880, diff:54, pts:18, mark:"★▲"},
+  {rank:9, team:"アクアテック", w:6, l:6, d:0, pf:895, pa:890, diff:5, pts:18, mark:"★▲"},
+  {rank:10, team:"三井住友海上火災", w:4, l:8, d:0, pf:849, pa:913, diff:-64, pts:12, mark:""},
+  {rank:11, team:"三井住友銀行", w:2, l:10, d:0, pf:832, pa:978, diff:-146, pts:6, mark:"◎"},
+  {rank:12, team:"黒田電機", w:2, l:10, d:0, pf:865, pa:995, diff:-130, pts:6, mark:"◎"},
+  {rank:13, team:"NTT東日本東京", w:1, l:11, d:0, pf:790, pa:965, diff:-175, pts:3, mark:""},
+];
+
+const MATCHRESULTS = {"short_names": ["紙パルプ", "黒田電機", "曙ブレーキ", "GIGA", "アクアテック", "NTT", "プレス工業", "三井住友", "三井海上", "三菱UFJ", "LEOVISTA", "大塚商会", "日本無線"], "teams": [{"team": "新生紙パルプ", "matches": {"黒田電機": {"f": 86, "a": 68, "r": "○"}, "曙ブレーキ": {"f": 74, "a": 64, "r": "○"}, "GIGA": {"f": 74, "a": 72, "r": "○"}, "アクアテック": {"f": 82, "a": 75, "r": "○"}, "NTT": {"f": 74, "a": 60, "r": "○"}, "プレス工業": {"f": 84, "a": 71, "r": "○"}, "三井住友": {"f": 76, "a": 64, "r": "○"}, "三井海上": {"f": 92, "a": 59, "r": "○"}, "三菱UFJ": {"f": 74, "a": 63, "r": "○"}, "LEOVISTA": {"f": 86, "a": 103, "r": "●"}, "大塚商会": {"f": 79, "a": 76, "r": "○"}, "日本無線": {"f": 66, "a": 93, "r": "●"}}}, {"team": "黒田電機", "matches": {"紙パルプ": {"f": 68, "a": 86, "r": "●"}, "曙ブレーキ": {"f": 66, "a": 76, "r": "●"}, "GIGA": {"f": 80, "a": 91, "r": "●"}, "アクアテック": {"f": 57, "a": 69, "r": "●"}, "NTT": {"f": 76, "a": 66, "r": "○"}, "プレス工業": {"f": 59, "a": 72, "r": "●"}, "三井住友": {"f": 71, "a": 74, "r": "●"}, "三井海上": {"f": 75, "a": 87, "r": "●"}, "三菱UFJ": {"f": 81, "a": 84, "r": "●"}, "LEOVISTA": {"f": 77, "a": 106, "r": "●"}, "大塚商会": {"f": 80, "a": 76, "r": "○"}, "日本無線": {"f": 75, "a": 108, "r": "●"}}}, {"team": "曙ブレーキ工業", "matches": {"紙パルプ": {"f": 64, "a": 74, "r": "●"}, "黒田電機": {"f": 76, "a": 66, "r": "○"}, "GIGA": {"f": 76, "a": 66, "r": "○"}, "アクアテック": {"f": 94, "a": 67, "r": "○"}, "NTT": {"f": 88, "a": 58, "r": "○"}, "プレス工業": {"f": 80, "a": 82, "r": "●"}, "三井住友": {"f": 79, "a": 70, "r": "○"}, "三井海上": {"f": 94, "a": 65, "r": "○"}, "三菱UFJ": {"f": 80, "a": 90, "r": "●"}, "LEOVISTA": {"f": 88, "a": 90, "r": "●"}, "大塚商会": {"f": 82, "a": 85, "r": "●"}, "日本無線": {"f": 79, "a": 82, "r": "●"}}}, {"team": "横浜GIGA SPIRITS", "matches": {"紙パルプ": {"f": 72, "a": 74, "r": "●"}, "黒田電機": {"f": 91, "a": 80, "r": "○"}, "曙ブレーキ": {"f": 66, "a": 76, "r": "●"}, "アクアテック": {"f": 74, "a": 59, "r": "○"}, "NTT": {"f": 79, "a": 53, "r": "○"}, "プレス工業": {"f": 77, "a": 86, "r": "●"}, "三井住友": {"f": 81, "a": 69, "r": "○"}, "三井海上": {"f": 80, "a": 70, "r": "○"}, "三菱UFJ": {"f": 99, "a": 75, "r": "○"}, "LEOVISTA": {"f": 78, "a": 94, "r": "●"}, "大塚商会": {"f": 66, "a": 70, "r": "●"}, "日本無線": {"f": 71, "a": 74, "r": "●"}}}, {"team": "アクアテック", "matches": {"紙パルプ": {"f": 75, "a": 82, "r": "●"}, "黒田電機": {"f": 69, "a": 57, "r": "○"}, "曙ブレーキ": {"f": 67, "a": 94, "r": "●"}, "GIGA": {"f": 59, "a": 74, "r": "●"}, "NTT": {"f": 79, "a": 63, "r": "○"}, "プレス工業": {"f": 82, "a": 89, "r": "●"}, "三井住友": {"f": 80, "a": 60, "r": "○"}, "三井海上": {"f": 83, "a": 70, "r": "○"}, "三菱UFJ": {"f": 74, "a": 86, "r": "●"}, "LEOVISTA": {"f": 60, "a": 72, "r": "●"}, "大塚商会": {"f": 87, "a": 74, "r": "○"}, "日本無線": {"f": 80, "a": 69, "r": "○"}}}, {"team": "NTT東日本東京", "matches": {"紙パルプ": {"f": 60, "a": 74, "r": "●"}, "黒田電機": {"f": 66, "a": 76, "r": "●"}, "曙ブレーキ": {"f": 58, "a": 88, "r": "●"}, "GIGA": {"f": 53, "a": 79, "r": "●"}, "アクアテック": {"f": 63, "a": 79, "r": "●"}, "プレス工業": {"f": 57, "a": 79, "r": "●"}, "三井住友": {"f": 82, "a": 70, "r": "○"}, "三井海上": {"f": 75, "a": 80, "r": "●"}, "三菱UFJ": {"f": 72, "a": 82, "r": "●"}, "LEOVISTA": {"f": 81, "a": 92, "r": "●"}, "大塚商会": {"f": 66, "a": 85, "r": "●"}, "日本無線": {"f": 57, "a": 81, "r": "●"}}}, {"team": "プレス工業", "matches": {"紙パルプ": {"f": 71, "a": 84, "r": "●"}, "黒田電機": {"f": 72, "a": 59, "r": "○"}, "曙ブレーキ": {"f": 82, "a": 80, "r": "○"}, "GIGA": {"f": 86, "a": 77, "r": "○"}, "アクアテック": {"f": 89, "a": 82, "r": "○"}, "NTT": {"f": 79, "a": 57, "r": "○"}, "三井住友": {"f": 78, "a": 68, "r": "○"}, "三井海上": {"f": 65, "a": 64, "r": "○"}, "三菱UFJ": {"f": 73, "a": 95, "r": "●"}, "LEOVISTA": {"f": 97, "a": 109, "r": "●"}, "大塚商会": {"f": 73, "a": 75, "r": "●"}, "日本無線": {"f": 58, "a": 93, "r": "●"}}}, {"team": "三井住友銀行", "matches": {"紙パルプ": {"f": 64, "a": 76, "r": "●"}, "黒田電機": {"f": 74, "a": 71, "r": "○"}, "曙ブレーキ": {"f": 70, "a": 79, "r": "●"}, "GIGA": {"f": 69, "a": 81, "r": "●"}, "アクアテック": {"f": 60, "a": 80, "r": "●"}, "NTT": {"f": 70, "a": 82, "r": "●"}, "プレス工業": {"f": 68, "a": 78, "r": "●"}, "三井海上": {"f": 52, "a": 75, "r": "●"}, "三菱UFJ": {"f": 73, "a": 92, "r": "●"}, "LEOVISTA": {"f": 97, "a": 90, "r": "○"}, "大塚商会": {"f": 65, "a": 83, "r": "●"}, "日本無線": {"f": 70, "a": 91, "r": "●"}}}, {"team": "三井住友海上火災", "matches": {"紙パルプ": {"f": 59, "a": 92, "r": "●"}, "黒田電機": {"f": 87, "a": 75, "r": "○"}, "曙ブレーキ": {"f": 65, "a": 94, "r": "●"}, "GIGA": {"f": 70, "a": 80, "r": "●"}, "アクアテック": {"f": 70, "a": 83, "r": "●"}, "NTT": {"f": 80, "a": 75, "r": "○"}, "プレス工業": {"f": 64, "a": 65, "r": "●"}, "三井住友": {"f": 75, "a": 52, "r": "○"}, "三菱UFJ": {"f": 77, "a": 79, "r": "●"}, "LEOVISTA": {"f": 70, "a": 86, "r": "●"}, "大塚商会": {"f": 60, "a": 71, "r": "●"}, "日本無線": {"f": 72, "a": 61, "r": "○"}}}, {"team": "三菱UFJ銀行", "matches": {"紙パルプ": {"f": 63, "a": 74, "r": "●"}, "黒田電機": {"f": 84, "a": 81, "r": "○"}, "曙ブレーキ": {"f": 90, "a": 80, "r": "○"}, "GIGA": {"f": 75, "a": 99, "r": "●"}, "アクアテック": {"f": 86, "a": 74, "r": "○"}, "NTT": {"f": 82, "a": 72, "r": "○"}, "プレス工業": {"f": 95, "a": 73, "r": "○"}, "三井住友": {"f": 92, "a": 73, "r": "○"}, "三井海上": {"f": 79, "a": 77, "r": "○"}, "LEOVISTA": {"f": 63, "a": 93, "r": "●"}, "大塚商会": {"f": 77, "a": 74, "r": "○"}, "日本無線": {"f": 87, "a": 65, "r": "○"}}}, {"team": "LEOVISTA KASHIWA", "matches": {"紙パルプ": {"f": 103, "a": 86, "r": "○"}, "黒田電機": {"f": 106, "a": 77, "r": "○"}, "曙ブレーキ": {"f": 90, "a": 88, "r": "○"}, "GIGA": {"f": 94, "a": 78, "r": "○"}, "アクアテック": {"f": 72, "a": 60, "r": "○"}, "NTT": {"f": 92, "a": 81, "r": "○"}, "プレス工業": {"f": 109, "a": 97, "r": "○"}, "三井住友": {"f": 90, "a": 97, "r": "●"}, "三井海上": {"f": 86, "a": 70, "r": "○"}, "三菱UFJ": {"f": 93, "a": 63, "r": "○"}, "大塚商会": {"f": 93, "a": 51, "r": "○"}, "日本無線": {"f": 78, "a": 75, "r": "○"}}}, {"team": "大塚商会", "matches": {"紙パルプ": {"f": 76, "a": 79, "r": "●"}, "黒田電機": {"f": 76, "a": 80, "r": "●"}, "曙ブレーキ": {"f": 85, "a": 82, "r": "○"}, "GIGA": {"f": 70, "a": 66, "r": "○"}, "アクアテック": {"f": 74, "a": 87, "r": "●"}, "NTT": {"f": 85, "a": 66, "r": "○"}, "プレス工業": {"f": 75, "a": 73, "r": "○"}, "三井住友": {"f": 83, "a": 65, "r": "○"}, "三井海上": {"f": 71, "a": 60, "r": "○"}, "三菱UFJ": {"f": 74, "a": 77, "r": "●"}, "LEOVISTA": {"f": 51, "a": 93, "r": "●"}, "日本無線": {"f": 61, "a": 73, "r": "●"}}}, {"team": "日本無線", "matches": {"紙パルプ": {"f": 93, "a": 66, "r": "○"}, "黒田電機": {"f": 108, "a": 75, "r": "○"}, "曙ブレーキ": {"f": 82, "a": 79, "r": "○"}, "GIGA": {"f": 74, "a": 71, "r": "○"}, "アクアテック": {"f": 69, "a": 80, "r": "●"}, "NTT": {"f": 81, "a": 57, "r": "○"}, "プレス工業": {"f": 93, "a": 58, "r": "○"}, "三井住友": {"f": 91, "a": 70, "r": "○"}, "三井海上": {"f": 61, "a": 72, "r": "●"}, "三菱UFJ": {"f": 65, "a": 87, "r": "●"}, "LEOVISTA": {"f": 75, "a": 78, "r": "●"}, "大塚商会": {"f": 73, "a": 61, "r": "○"}}}]};
+
+
+
+
+
+
+function renderTeam(){
+  const totalPts = teamTotal('pts');
+  const top3 = [...DATA].sort((a,b)=>b.pts-a.pts).slice(0,3);
+  const teamStats = [
+    ['REB', teamTotal('reb')], ['AST', teamTotal('ast')], ['STL', teamTotal('stl')],
+    ['BLK', teamTotal('blk')], ['TO', teamTotal('to')], ['TF', teamTotal('tf')]
+  ];
+  $app.innerHTML = `
+    <div class="scoreboard">
+      <div class="label">TEAM TOTAL POINTS · 16 GAMES</div>
+      <div class="digits"><em>${totalPts}</em></div>
+      <div class="sub">出場選手 ${DATA.length}名</div>
+      <div class="team-grid">
+        ${teamStats.map(([l,v])=>`<div class="stat-tile"><div class="n">${v}</div><div class="l">${l}</div></div>`).join('')}
+      </div>
+    </div>
+
+    ${[
+      {title:'総合得点ランキング TOP5', val:p=>p.pts, unit:'点', sub:p=>`${p.ppg} 点/試合平均`},
+      {title:'2P得点ランキング TOP5', val:p=>p.p2m*2, unit:'点', sub:p=>`${p.p2m}/${p.p2a}本 ${p.p2pct}%`},
+      {title:'3P得点ランキング TOP5', val:p=>p.p3m*3, unit:'点', sub:p=>`${p.p3m}/${p.p3a}本 ${p.p3pct}%`}
+    ].map(cfg=>{
+      const sorted = [...DATA].sort((a,b)=>cfg.val(b)-cfg.val(a)||b.pts-a.pts);
+      let prev=null, rk=0;
+      const ranked = sorted.map((p,i)=>{ if(cfg.val(p)!==prev){ rk=i+1; prev=cfg.val(p); } return {rk,p}; }).filter(x=>x.rk<=5 && cfg.val(x.p)>0);
+      return `
+    <div class="section-label">${cfg.title}</div>
+    <div class="card">
+      ${ranked.map(({rk,p})=>`
+        <div class="lead-row">
+          <div class="rank-badge ${rk===1?'r1':''}">${rk}</div>
+          <div>
+            <div class="lead-name">${p.name}　<span class="lead-sub">#${p.number}</span></div>
+            <div class="lead-sub">${cfg.sub(p)}</div>
+          </div>
+          <div style="flex:1"></div>
+          <div class="lead-val">${cfg.val(p)}</div>
+        </div>`).join('')}
+    </div>`;}).join('')}
+  `;
+}
+
+function renderLeague(){
+  $app.innerHTML = `
+    <div class="section-label">リーグ順位表</div>
+    <div class="card" style="overflow-x:auto;">
+      <table class="standings">
+        <thead><tr><th>順位</th><th>チーム名</th><th>勝</th><th>負</th><th>勝率</th><th>得点</th><th>失点</th><th>得失点差</th><th>勝点</th></tr></thead>
+        <tbody>
+          ${STANDINGS.map(s=>`
+            <tr class="${s.team==='新生紙パルプ'?'our-team':''}">
+              <td>${s.rank}</td>
+              <td class="tname">${s.team}${s.mark?` <span class="mark">${s.mark}</span>`:''}</td>
+              <td>${s.w}</td>
+              <td>${s.l}</td>
+              <td>${(s.w/(s.w+s.l)).toFixed(3)}</td>
+              <td>${s.pf}</td>
+              <td>${s.pa}</td>
+              <td>${s.diff>0?'+':''}${s.diff}</td>
+              <td>${s.pts}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="standings-note">
+      <div>★ 6位〜9位は当該4チーム間の勝率により決定(2勝1敗／1勝2敗で6・7位／8・9位を決定)</div>
+      <div>● 6位・7位は2勝1敗で同率のため、当該2チーム間の勝敗により決定</div>
+      <div>▲ 8位・9位は1勝2敗で同率のため、当該2チーム間の勝敗により決定</div>
+      <div>◎ 11位・12位は、当該2チーム間の勝敗により決定</div>
+    </div>
+
+    <div class="section-label">全チーム対戦結果</div>
+    <div class="card" style="overflow-x:auto; padding:6px;">
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th class="corner">チーム</th>
+            ${MATCHRESULTS.short_names.map(n=>`<th>${n}</th>`).join('')}
+            <th class="remain">残り</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${MATCHRESULTS.teams.map(t=>`
+            <tr class="${t.team==='新生紙パルプ'?'our-team':''}">
+              <td class="tname">${t.team}</td>
+              ${MATCHRESULTS.short_names.map(opp=>{
+                const m = t.matches[opp];
+                if(!m) return `<td class="self">—</td>`;
+                const cls = m.r==='○' ? 'win' : (m.r==='●' ? 'loss' : 'draw');
+                return `<td class="${cls}">${m.f}-${m.a}</td>`;
+              }).join('')}
+              <td class="remain">${MATCHRESULTS.short_names.length - 1 - Object.keys(t.matches).length}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+
+// ---------- 後半戦結果(上位7チーム) ----------
+const TOP7 = ["LEOVISTA KASHIWA","新生紙パルプ","三菱UFJ銀行","日本無線","プレス工業","大塚商会","曙ブレーキ工業"];
+
+// 後半戦の試合結果(上位7チーム総当たり・各チーム6試合)。消化した試合をここに追加します。
+// 例: {a:"新生紙パルプ", b:"曙ブレーキ工業", as:80, bs:70}
+const SECOND_HALF = [
+  {a:"大塚商会", b:"LEOVISTA KASHIWA", as:86, bs:101},
+  {a:"新生紙パルプ", b:"曙ブレーキ工業", as:69, bs:78},
+  {a:"LEOVISTA KASHIWA", b:"曙ブレーキ工業", as:95, bs:76},
+  {a:"日本無線", b:"プレス工業", as:70, bs:72},
+  {a:"曙ブレーキ工業", b:"日本無線", as:62, bs:71},
+  {a:"新生紙パルプ", b:"三菱UFJ銀行", as:72, bs:99},
+  {a:"日本無線", b:"LEOVISTA KASHIWA", as:73, bs:67},
+  {a:"曙ブレーキ工業", b:"大塚商会", as:106, bs:62},
+  {a:"LEOVISTA KASHIWA", b:"プレス工業", as:101, bs:87},
+  {a:"大塚商会", b:"新生紙パルプ", as:68, bs:74},
+  {a:"三菱UFJ銀行", b:"曙ブレーキ工業", as:77, bs:72},
+  {a:"大塚商会", b:"三菱UFJ銀行", as:82, bs:80},
+  {a:"プレス工業", b:"新生紙パルプ", as:97, bs:109},
+];
+
+function shGames(teamName){
+  return SECOND_HALF.filter(g=>g.a===teamName||g.b===teamName).map(g=>
+    g.a===teamName ? {opp:g.b, f:g.as, a:g.bs} : {opp:g.a, f:g.bs, a:g.as});
+}
+
+function top7Games(teamName){
+  const idxOf = {}; MATCHRESULTS.teams.forEach((t,i)=>{ idxOf[t.team]=i; });
+  const me = MATCHRESULTS.teams[idxOf[teamName]];
+  return TOP7.filter(n=>n!==teamName).map(opp=>{
+    const short = MATCHRESULTS.short_names[idxOf[opp]];
+    const m = me.matches[short];
+    return {opp, f:m?m.f:null, a:m?m.a:null};
+  });
+}
+function top7Summary(teamName){
+  const g = top7Games(teamName).filter(x=>x.f!==null);
+  const w = g.filter(x=>x.f>x.a).length;
+  const pf = g.reduce((s,x)=>s+x.f,0), pa = g.reduce((s,x)=>s+x.a,0);
+  return {games:g.length, w, l:g.length-w, pf, pa, diff:pf-pa};
+}
+const fmtDiff = d => (d>0?'+':'')+d;
+
+function renderSecond(){
+  const rows = TOP7.map((n,i)=>({name:n, rank:i+1, ...top7Summary(n)}));
+  const detail = top7Games(selectedTop7);
+  const dsum = top7Summary(selectedTop7);
+  const shortOf = n => MATCHRESULTS.short_names[MATCHRESULTS.teams.findIndex(t=>t.team===n)];
+
+  const shTable = TOP7.map(n=>{
+    const gs = shGames(n);
+    const f = gs.reduce((s,x)=>s+x.f,0), a = gs.reduce((s,x)=>s+x.a,0);
+    return {name:n, games:gs, n:gs.length, diff:f-a};
+  });
+
+  const rankRows = shTable.map(r=>{
+    const carry = top7Summary(r.name).diff;
+    const cs = top7Summary(r.name);
+    const shW = r.games.filter(x=>x.f>x.a).length;
+    return {name:r.name, n:r.n, sh:r.diff, carry, total:r.diff+carry, w:cs.w+shW, l:(cs.games-cs.w)+(r.n-shW)};
+  }).sort((x,y)=>(y.w-x.w)||(y.total-x.total));
+
+  $app.innerHTML = `
+    <div class="section-label">後半戦 順位(得失点差)</div>
+    <div class="card" style="overflow-x:auto;">
+      <table class="standings">
+        <thead><tr><th>順位</th><th>チーム名</th><th>勝敗</th><th>消化</th><th>後半戦</th><th>引き継ぎ</th><th>合計得失点差</th></tr></thead>
+        <tbody>
+          ${rankRows.map((r,i)=>`
+            <tr class="${r.name==='新生紙パルプ'?'our-team':''}">
+              <td>${i+1}</td>
+              <td class="tname">${r.name}</td>
+              <td>${r.w}勝${r.l}敗</td>
+              <td>${r.n}/6</td>
+              <td>${r.n?fmtDiff(r.sh):'—'}</td>
+              <td>${fmtDiff(r.carry)}</td>
+              <td><b>${fmtDiff(r.total)}</b></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="standings-note">
+      <div>順位は「勝数(前半戦の上位7チーム間の勝敗を引き継ぎ+後半戦)」が多い順、同じ勝数なら合計得失点差の順</div>
+    </div>
+
+    <div class="section-label">後半戦 対戦結果(各チーム6試合)</div>
+    <div class="card" style="overflow-x:auto; padding:6px;">
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th class="corner">チーム</th>
+            ${TOP7.map(n=>`<th>${shortOf(n)}</th>`).join('')}
+            <th class="remain">消化</th>
+            <th class="remain">得失点差</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${shTable.map(r=>`
+            <tr class="${r.name==='新生紙パルプ'?'our-team':''}">
+              <td class="tname">${r.name}</td>
+              ${TOP7.map(opp=>{
+                if(opp===r.name) return `<td class="self">—</td>`;
+                const g = r.games.find(x=>x.opp===opp);
+                if(!g) return `<td class="self">·</td>`;
+                return `<td class="${g.f>g.a?'win':'loss'}">${g.f}-${g.a}</td>`;
+              }).join('')}
+              <td class="remain">${r.n}/6</td>
+              <td class="remain">${r.n?fmtDiff(r.diff):'—'}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="standings-note">
+      <div>後半戦は上位7チームの総当たり(各チーム6試合)。「·」はまだ対戦していないカードです</div>
+    </div>
+
+    <div class="section-label">前半戦からの引き継ぎ成績(上位7チーム間)</div>
+    <div class="card" style="overflow-x:auto;">
+      <table class="standings">
+        <thead><tr><th>前半戦順位</th><th>チーム名</th><th>試合</th><th>勝</th><th>負</th><th>得点</th><th>失点</th><th>得失点差</th></tr></thead>
+        <tbody>
+          ${rows.map(r=>`
+            <tr class="${r.name==='新生紙パルプ'?'our-team':''}">
+              <td>${r.rank}</td>
+              <td class="tname">${r.name}</td>
+              <td>${r.games}</td>
+              <td>${r.w}</td>
+              <td>${r.l}</td>
+              <td>${r.pf}</td>
+              <td>${r.pa}</td>
+              <td>${fmtDiff(r.diff)}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="standings-note">
+      <div>前半戦で上位7チーム同士が対戦した試合のみの成績です(後半戦へ引き継がれる得点・失点・得失点差)</div>
+    </div>
+
+    <div class="section-label">引き継ぎ分 チーム別内訳(前半戦)</div>
+    <div class="chip-row">
+      ${TOP7.map(n=>`
+        <div class="chip ${n===selectedTop7?'active':''}" data-name="${n}"><span class="nm">${n}</span></div>`).join('')}
+    </div>
+    <div class="card" style="overflow-x:auto;">
+      <table class="standings">
+        <thead><tr><th>対戦相手</th><th>結果</th><th>スコア</th><th>得失点差</th></tr></thead>
+        <tbody>
+          ${detail.map(g=>{
+            if(g.f===null) return `<tr><td class="tname">${g.opp}</td><td colspan="3">—</td></tr>`;
+            const win = g.f>g.a;
+            return `<tr>
+              <td class="tname">${g.opp}</td>
+              <td style="color:${win?'var(--good)':'var(--danger)'}">${win?'○':'●'}</td>
+              <td>${g.f}-${g.a}</td>
+              <td style="color:${win?'var(--good)':'var(--danger)'}">${fmtDiff(g.f-g.a)}</td>
+            </tr>`;}).join('')}
+          <tr class="our-team">
+            <td class="tname">合計</td>
+            <td>${dsum.w}勝${dsum.l}敗</td>
+            <td>${dsum.pf}-${dsum.pa}</td>
+            <td>${fmtDiff(dsum.diff)}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-label">前半戦 上位7チーム間 対戦結果</div>
+    <div class="card" style="overflow-x:auto; padding:6px;">
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th class="corner">チーム</th>
+            ${TOP7.map(n=>`<th>${shortOf(n)}</th>`).join('')}
+            <th class="remain">得失点差</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${TOP7.map(n=>{
+            const games = top7Games(n);
+            const s = top7Summary(n);
+            return `<tr class="${n==='新生紙パルプ'?'our-team':''}">
+              <td class="tname">${n}</td>
+              ${TOP7.map(opp=>{
+                if(opp===n) return `<td class="self">—</td>`;
+                const g = games.find(x=>x.opp===opp);
+                if(!g || g.f===null) return `<td class="self">—</td>`;
+                return `<td class="${g.f>g.a?'win':'loss'}">${g.f}-${g.a}</td>`;
+              }).join('')}
+              <td class="remain">${fmtDiff(s.diff)}</td>
+            </tr>`;}).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+  document.querySelectorAll('.chip').forEach(ch=>ch.addEventListener('click', ()=>{
+    selectedTop7 = ch.dataset.name; renderSecond();
+  }));
+}
+
+function renderPlayers(){
+  const p = DATA.find(x=>x.name===selectedPlayer);
+  const maxPts = Math.max(...p.games.map(g=>g.pts));
+  $app.innerHTML = `
+    <div class="chip-row" id="chipRow">
+      ${DATA.map(pl=>`
+        <div class="chip ${pl.name===selectedPlayer?'active':''}" data-name="${pl.name}">
+          <div class="num">${pl.number}</div>
+          <div class="nm">${pl.name}</div>
+        </div>`).join('')}
+    </div>
+
+    <div class="p-header">
+      <div class="p-ghost">${p.number}</div>
+      <div class="p-num">${p.number}</div>
+      <div>
+        <div class="p-name">${p.name}</div>
+        <div class="p-team">新生紙パルプ商事バスケットボール部　・　${p.ngames}試合出場</div>
+      </div>
+    </div>
+
+    <div class="section-label">直近の試合(第${p.games[p.games.length-1].g}戦)</div>
+    <div class="kpi-grid">
+      ${(()=>{ const g=p.games[p.games.length-1];
+        const gp2pct=g.p2a?((g.p2m/g.p2a)*100).toFixed(1):'0.0';
+        const gp3pct=g.p3a?((g.p3m/g.p3a)*100).toFixed(1):'0.0';
+        const gftpct=g.fta?((g.ftm/g.fta)*100).toFixed(1):'0.0';
+        const gTotM=g.p3m+g.p2m+g.ftm, gTotA=g.p3a+g.p2a+g.fta;
+        const gTotPct=gTotA?((gTotM/gTotA)*100).toFixed(1):'0.0';
+        return `
+      <div class="kpi"><div class="k">総合得点</div><div class="v">${g.pts}</div><div class="kpi-sub">(${gTotM}/${gTotA}本 ${gTotPct}%)</div></div>
+      <div class="kpi"><div class="k">2P得点</div><div class="v">${g.p2m*2}</div><div class="kpi-sub">(${g.p2m}/${g.p2a}本 ${gp2pct}%)</div></div>
+      <div class="kpi"><div class="k">3P得点</div><div class="v">${g.p3m*3}</div><div class="kpi-sub">(${g.p3m}/${g.p3a}本 ${gp3pct}%)</div></div>
+      <div class="kpi"><div class="k">FT成功</div><div class="v">${g.ftm}</div><div class="kpi-sub">(${g.fta}本 ${gftpct}%)</div></div>
+      <div class="kpi"><div class="k">アシスト</div><div class="v">${g.ast}</div></div>
+      <div class="kpi"><div class="k">リバウンド</div><div class="v">${g.reb}</div></div>
+      <div class="kpi"><div class="k">スティール</div><div class="v">${g.stl}</div></div>
+      <div class="kpi"><div class="k">ターンオーバー</div><div class="v">${g.to}</div></div>
+      <div class="kpi"><div class="k">ブロック</div><div class="v">${g.blk}</div></div>
+      <div class="kpi"><div class="k">ファウル</div><div class="v">${g.pf}</div></div>
+      <div class="kpi warn"><div class="k">テクニカルファール</div><div class="v">${g.tf}</div></div>
+      `; })()}
+    </div>
+
+    <div class="section-label">シーズン合計(${p.ngames}試合)</div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="k">総合得点</div><div class="v">${p.pts}</div><div class="kpi-sub">(${p.p3m+p.p2m+p.ftm}/${p.p3a+p.p2a+p.fta}本 ${(((p.p3m+p.p2m+p.ftm)/(p.p3a+p.p2a+p.fta||1))*100).toFixed(1)}%)</div>${(()=>{const pt=p.games.filter(g=>g.partial).reduce((s,g)=>s+g.pts,0); return pt?`<div class="kpi-sub" style="color:var(--gold);">内訳計${p.pts-pt} + 第14戦${pt}</div>`:'';})()}</div>
+      <div class="kpi"><div class="k">2P得点</div><div class="v">${p.p2m*2}</div><div class="kpi-sub">(${p.p2m}/${p.p2a}本 ${p.p2pct}%)</div></div>
+      <div class="kpi"><div class="k">3P得点</div><div class="v">${p.p3m*3}</div><div class="kpi-sub">(${p.p3m}/${p.p3a}本 ${p.p3pct}%)</div></div>
+      <div class="kpi"><div class="k">FT成功</div><div class="v">${p.ftm}</div><div class="kpi-sub">(${p.fta}本 ${p.ftpct}%)</div></div>
+      <div class="kpi"><div class="k">アシスト</div><div class="v">${p.ast}</div></div>
+      <div class="kpi"><div class="k">リバウンド</div><div class="v">${p.reb}</div></div>
+      <div class="kpi"><div class="k">スティール</div><div class="v">${p.stl}</div></div>
+      <div class="kpi"><div class="k">ターンオーバー</div><div class="v">${p.to}</div></div>
+      <div class="kpi"><div class="k">ブロック</div><div class="v">${p.blk}</div></div>
+      <div class="kpi"><div class="k">ファウル</div><div class="v">${p.pf}</div></div>
+      <div class="kpi warn"><div class="k">テクニカルファール</div><div class="v">${p.tf}</div></div>
+      <div class="kpi"><div class="k">試合数</div><div class="v">${p.ngames}</div></div>
+    </div>
+    <div class="avg-strip">
+      <span>平均 ${p.ppg}点/試合</span>
+    </div>
+    ${p.games.some(g=>g.partial)?'<div class="standings-note">※ 総合得点 = 2P得点 + 3P得点 + FT成功 + 第14戦(大塚商会戦)の得点。第14戦は得点のみ反映しており、内訳(2P/3P/FT)やその他のスタッツはスコアシート入手後に追加します</div>':''}
+
+    <div class="section-label">シュート成績</div>
+    <div class="card" style="padding:8px 14px;">
+      ${[['3P',p.p3m,p.p3a,p.p3pct],['2P',p.p2m,p.p2a,p.p2pct],['FT',p.ftm,p.fta,p.ftpct]].map(([tag,m,a,pct])=>`
+        <div class="shoot-row">
+          <div class="shoot-tag">${tag}</div>
+          <div class="shoot-bar-wrap"><div class="shoot-bar" data-w="${pct}" style="width:0%"></div></div>
+          <div class="shoot-ma">${m}/${a}</div>
+          <div class="shoot-pct">${pct}%</div>
+        </div>`).join('')}
+      <div class="shoot-row" style="border-top:1px solid var(--line); padding-top:12px;">
+        <div class="shoot-tag" style="background:var(--gold); color:#FFFFFF;">FG</div>
+        <div class="shoot-bar-wrap"><div class="shoot-bar" data-w="${p.fgpct}" style="width:0%"></div></div>
+        <div class="shoot-ma">${p.fgm}/${p.fga}</div>
+        <div class="shoot-pct">${p.fgpct}%</div>
+      </div>
+    </div>
+
+    <div class="section-label">試合別スタッツ</div>
+    <div class="card" style="padding:2px;">
+      <table class="gamelog">
+        <thead><tr><th>試合</th><th>PTS</th><th>AST</th><th>REB</th><th>STL</th><th>BLK</th><th>TO</th><th>PF</th><th>TF</th></tr></thead>
+        <tbody>
+          ${p.games.map(g=>g.partial?`
+            <tr class="${g.pts===maxPts?'top':''}">
+              <td>第${g.g}戦</td><td>${g.pts}</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td>
+            </tr>`:`
+            <tr class="${g.pts===maxPts?'top':''}">
+              <td>第${g.g}戦</td><td>${g.pts}</td><td>${g.ast}</td><td>${g.reb}</td>
+              <td>${g.stl}</td><td>${g.blk}</td><td>${g.to}</td><td>${g.pf}</td><td>${g.tf}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+  document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click', ()=>{
+    selectedPlayer = c.dataset.name; renderPlayers();
+  }));
+  requestAnimationFrame(()=>{
+    document.querySelectorAll('.shoot-bar').forEach(b=>{ b.style.width = Math.min(b.dataset.w,100)+'%'; });
+  });
+}
+
+const METRICS = [
+  {key:'pts', label:'得点'}, {key:'ast', label:'アシスト'}, {key:'reb', label:'リバウンド'},
+  {key:'stl', label:'スティール'}, {key:'blk', label:'ブロック'},
+  {key:'p3pct', label:'3P%'}, {key:'p2pct', label:'2P%'}, {key:'fgpct', label:'FG%'}
+];
+
+function renderRanking(){
+  const m = METRICS.find(x=>x.key===selectedMetric);
+  const isPct = selectedMetric.includes('pct');
+  let list = [...DATA];
+  if (isPct){
+    const minAttempts = {p3pct:'p3a', p2pct:'p2a', fgpct:'fga'}[selectedMetric];
+    list = list.filter(p=>p[minAttempts] >= (selectedMetric==='p3pct'?4:8));
+  }
+  list.sort((a,b)=>b[m.key]-a[m.key]);
+  const max = Math.max(...list.map(p=>p[m.key])) || 1;
+
+  $app.innerHTML = `
+    <div class="metric-row">
+      ${METRICS.map(mt=>`<button class="metric-btn ${mt.key===selectedMetric?'active':''}" data-key="${mt.key}">${mt.label}</button>`).join('')}
+    </div>
+    <div class="rank-list">
+      ${list.map((p,i)=>`
+        <div class="rank-item">
+          <div class="rank-badge ${i===0?'r1':''}">${i+1}</div>
+          <div class="bar-wrap">
+            <div class="nm">${p.name} <span style="color:var(--mute); font-size:11px;">#${p.number}</span></div>
+            <div class="bar-bg"><div class="bar-fg" style="width:${(p[m.key]/max*100)}%"></div></div>
+          </div>
+          <div class="val">${p[m.key]}${isPct?'%':''}</div>
+        </div>`).join('')}
+    </div>
+    ${isPct ? '<div style="font-size:11px;color:var(--mute);margin-top:10px;text-align:center;">※ 試投数が少ない選手は参考値として除外しています</div>' : ''}
+  `;
+  document.querySelectorAll('.metric-btn').forEach(b=>b.addEventListener('click', ()=>{
+    selectedMetric = b.dataset.key; renderRanking();
+  }));
+}
+
+
+function renderLeagueRank(kind){
+  const idx = kind==='pts' ? 3 : 4;
+  const title = kind==='pts' ? '全体 得点ランキング TOP10' : '全体 3Pランキング TOP10(3P成功本数)';
+  const unit = kind==='pts' ? '点' : '本';
+  const list = [...LEAGUE_RANK].sort((a,b)=>b[idx]-a[idx]||b[3]-a[3]);
+  let prev=null, rk=0; const ranked = list.map((r,i)=>{ if(r[idx]!==prev){ rk=i+1; prev=r[idx]; } return {rk, r}; }).filter(x=>x.rk<=10);
+  const max = ranked[0].r[idx] || 1;
+  $app.innerHTML = `
+    <div class="section-label">${title}</div>
+    <div class="rank-list">
+      ${ranked.map(({rk,r})=>{
+        const ours = r[0]==='新生紙パルプ';
+        return `
+        <div class="rank-item" style="${ours?'background:var(--gold-soft); margin:0 -14px; padding:12px 14px; border-radius:8px;':''}">
+          <div class="rank-badge ${rk===1?'r1':''}">${rk}</div>
+          <div class="bar-wrap">
+            <div class="nm" style="${ours?'color:var(--gold);':''}">${r[2]} <span style="color:var(--mute); font-size:11px;">#${r[1]}　${r[0]}</span></div>
+            <div class="bar-bg"><div class="bar-fg" style="width:${(r[idx]/max*100)}%"></div></div>
+          </div>
+          <div class="val">${r[idx]}<span style="font-size:11px; color:var(--mute);">${unit}</span></div>
+        </div>`;}).join('')}
+    </div>
+    <div class="standings-note">
+      <div>金色の行は新生紙パルプの選手です</div>
+      <div>集計元:2026年度 得点王・3P賞 集計スプレッドシート(男子関東)。同数の場合は同順位で表示しています</div>
+    </div>
+  `;
+}
+function renderLgPts(){ renderLeagueRank('pts'); }
+function renderLg3P(){ renderLeagueRank('p3'); }
+
+function render(){
+  if(currentView==='league') renderLeague();
+  else if(currentView==='second') renderSecond();
+  else if(currentView==='team') renderTeam();
+  else if(currentView==='players') renderPlayers();
+  else if(currentView==='lgpts') renderLgPts();
+  else if(currentView==='lg3p') renderLg3P();
+  else renderRanking();
+}
+render();
+</script>
+</body>
+</html>
